@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图纸查询</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <link rel="stylesheet" href="/static/drawings-layout.css?v=20261023-compact-layout-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body class="drawings-page drawing-share-page">
+  <header class="topbar"><div><h1>图纸查询</h1></div><div class="top-actions"><button id="refreshDrawings" class="icon-btn" type="button">刷新</button><a class="icon-btn link-btn" href="/material-share">返回请购页</a></div></header>
+  <main class="drawings-workbench">
+    <section class="panel drawings-toolbar-panel">
+      <div class="drawings-toolbar">
+        <label><span>检索</span><input id="drawingSearch" type="search" placeholder="图号、物料代码、名称、描述、供应商、品牌" aria-label="检索图纸"></label>
+        <label><span>分类</span><select id="drawingCategory"><option value="">全部分类</option><option>机械</option><option>机加</option><option>钣金</option><option>测试</option><option>其它</option><option>光学</option><option>电气</option><option>待归类</option></select></label>
+        <span id="drawingStatusText" class="muted-text" role="status">正在读取已生效图纸…</span>
+        <span id="drawingGroupStatusText" class="muted-text" role="status">正在读取分类…</span>
+        <button id="retryDrawingGroups" class="icon-btn" type="button" hidden>重试分类</button>
+        <button id="batchDownloadDrawings" class="icon-btn" type="button" disabled>批量下载</button>
+        <span id="drawingDownloadStatusText" class="muted-text" role="status"></span>
+      </div>
+    </section>
+    <section class="drawings-split panel">
+      <aside class="drawings-list-panel" data-sidebar-key="drawings-share" data-sidebar-label="图纸列表"><div class="drawings-list-head"><label class="drawing-select-all"><input id="drawingSelectAll" type="checkbox" title="全选当前筛选结果，包括折叠的图纸"> <strong>已生效图纸</strong></label><span id="drawingCount" class="muted-text"></span></div><div id="drawingList" class="drawings-list"></div></aside>
+      <div class="drawing-content-split"><section id="drawingDetailPanel" class="drawing-detail" aria-busy="false"><div class="panel-actions"><span id="drawingDetailStatusText" class="muted-text" role="status"></span><button id="retryDrawingDetail" class="icon-btn" type="button" hidden>重试详情</button></div><div id="drawingDetail" class="empty-state">选择图纸查看详情。</div></section><aside id="drawingPreview" class="drawing-preview-panel" aria-label="PDF 图纸预览"></aside></div>
+    </section>
+  </main>
+  <script src="/static/table_tools.js?v=20261103-table-interaction-1"></script>
+  <script src="/static/drawing_group_ui.js?v=20261103-groups-1"></script>
+  <script src="/static/drawing_material_info.js?v=20261023-compact-layout-1"></script>
+  <script src="/static/share_query.js?v=20261022-query-recovery-1"></script>
+  <script src="/static/drawing_share.js?v=20261119-compact-loading-1"></script>
+  <script src="/static/sidebar_collapse.js"></script>
+</body>
+</html>

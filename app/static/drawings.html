@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>物料图纸管控系统</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <link rel="stylesheet" href="/static/drawings-layout.css?v=20261104-import-toolbar-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body class="drawings-page">
+  <header class="topbar">
+    <div>
+      <h1>物料图纸管控系统</h1>
+      <p>图号、物料和图纸版本统一管理，审核生效后可供分享页预览。</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/material">物料编码</a>
+      <a class="icon-btn link-btn" href="/bom">BOM管理</a>
+      <button id="drawingsRefreshBtn" class="icon-btn" type="button">刷新</button>
+    </div>
+  </header>
+
+  <main class="drawings-workbench">
+    <section class="panel drawings-toolbar-panel">
+      <div class="drawings-toolbar">
+        <label><span>检索</span><input id="drawingSearch" type="search" placeholder="图号、物料代码、名称、描述、供应商、品牌" aria-label="检索图纸"></label>
+        <label><span>类别</span><select id="drawingCategory"><option value="">全部类别</option><option>机械</option><option>机加</option><option>钣金</option><option>测试</option><option>其它</option><option>光学</option><option>电气</option><option>待归类</option></select></label>
+        <button id="newDrawingBtn" class="primary-btn" type="button">新增图号</button>
+        <button id="batchEffectiveBtn" class="primary-btn" type="button">批量生效</button>
+        <button id="batchVoidBtn" class="danger-btn" type="button">批量作废</button>
+        <button id="batchDownloadBtn" class="icon-btn" type="button">打包PDF图纸</button>
+        <button id="batchPackageBtn" class="icon-btn" type="button">打包全部图纸</button>
+        <button id="openDrawingFolderBtn" class="icon-btn" type="button">打开图纸文件夹</button>
+        <button id="importDrawingBtn" class="icon-btn" type="button">导入图纸</button>
+        <button id="manageDrawingGroupsBtn" class="icon-btn" type="button">分类管理</button>
+        <button id="assignDrawingGroupBtn" class="icon-btn" type="button">调整分类</button>
+        <input id="drawingImportInput" type="file" accept=".pdf,.dwg,.step,.stp,.zip,.rar,.7z" multiple hidden>
+      </div>
+      <div id="drawingDropzone" data-drawing-dropzone class="drawing-dropzone" tabindex="0">拖拽 PDF、DWG、STEP 或 ZIP、RAR、7z 压缩包到这里，解析核对后确认导入</div>
+      <div id="drawingStatusText" class="muted-text">正在读取图纸数据...</div>
+    </section>
+
+    <section class="drawings-split panel">
+      <aside class="drawings-list-panel" data-sidebar-key="drawings-master" data-sidebar-label="图纸列表">
+        <div id="drawingStatusTabs" class="drawing-status-tabs" role="tablist" aria-label="图纸状态">
+          <button type="button" role="tab" aria-selected="true" data-status="">全部</button>
+          <button type="button" role="tab" aria-selected="false" data-status="已生效">已生效</button>
+          <button type="button" role="tab" aria-selected="false" data-status="待生效">待生效</button>
+          <button type="button" role="tab" aria-selected="false" data-status="已作废">已作废</button>
+        </div>
+        <div class="drawings-list-head"><label class="drawing-select-all"><input id="drawingSelectAll" type="checkbox"> <strong>图纸清单</strong></label><span id="drawingCount" class="muted-text">0 条</span><button id="drawingFilterBtn" class="icon-btn" type="button" aria-expanded="false" aria-controls="drawingFilters">筛选</button></div>
+        <div id="drawingFilters" class="drawing-filters" hidden>
+          <label>筛选字段<select id="drawingFilterField" aria-label="筛选字段"><option value="drawing_no">图号</option><option value="name_cn">中文名称</option><option value="name_en">英文名称</option><option value="category">类别</option><option value="current_revision">版本</option><option value="material_code">物料代码</option><option value="material_name">物料名称</option><option value="material_spec">规格型号</option><option value="material_description">描述</option><option value="material_supplier">供应商</option><option value="material_brand">商品品牌</option><option value="material_brand_en">Brand</option><option value="material_product_name">Product name</option><option value="material_description_en">Product description</option><option value="material_unit">计量单位</option></select></label>
+          <input id="drawingFilterSearch" type="search" placeholder="搜索筛选值" aria-label="搜索筛选值">
+          <div class="drawing-filter-actions"><button id="drawingFilterSelectAll" class="icon-btn" type="button">全选</button><button id="drawingFilterSelectNone" class="icon-btn" type="button">全不选</button></div>
+          <div id="drawingFilterValues" class="drawing-filter-values"></div>
+          <div class="drawing-filter-actions"><button id="drawingFilterApply" class="icon-btn" type="button">应用筛选</button><button id="drawingFilterClear" class="icon-btn" type="button">清除全部</button></div>
+        </div>
+        <div id="drawingList" class="drawings-list"></div>
+      </aside>
+      <div class="drawing-content-split">
+        <section id="drawingDetail" class="drawing-detail empty-state">选择左侧图号查看详情。</section>
+        <aside id="drawingPreview" class="drawing-preview-panel" aria-label="PDF 图纸预览"></aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="drawingEditorDialog" class="drawing-dialog">
+    <form id="drawingEditorForm" method="dialog">
+      <div class="panel-head"><div><h2 id="drawingEditorTitle">新增图号</h2><p class="muted-text">图号一经建立不可直接修改，版本通过上传新文件管理。</p></div><button id="closeDrawingEditorBtn" class="icon-btn" type="button">关闭</button></div>
+      <input type="hidden" name="original_drawing_no">
+      <div class="drawing-form-grid">
+        <label><span>图号 *</span><input name="drawing_no" required></label>
+        <label><span>类别 *</span><select name="category"><option>机加</option><option>钣金</option><option>光学</option><option>其他</option></select></label>
+        <label><span>中文名称</span><input name="name_cn"></label>
+        <label><span>分类归属</span><select name="group_override"><option value="">自动按规则归类</option></select></label>
+        <label><span>英文名称</span><input name="name_en"></label>
+      </div>
+      <div class="form-actions"><button class="primary-btn" type="submit">保存</button></div>
+      <div id="drawingEditorResult" class="result-box compact-result"></div>
+    </form>
+  </dialog>
+
+  <dialog id="drawingFileDialog" class="drawing-dialog">
+    <form id="drawingFileForm" method="dialog" enctype="multipart/form-data">
+      <div class="panel-head"><div><h2>上传图纸版本</h2><p id="drawingFileTarget" class="muted-text"></p></div><button id="closeDrawingFileBtn" class="icon-btn" type="button">关闭</button></div>
+      <div class="drawing-form-grid">
+        <label><span>版本</span><input name="revision" placeholder="确认后自动顺延 001、002、003" readonly></label>
+        <label><span>图纸文件 *</span><input name="file" type="file" accept=".pdf,.dwg,.step,.stp,.zip,.rar,.7z" multiple required></label>
+      </div>
+      <div class="form-actions"><button class="primary-btn" type="submit">上传</button></div>
+      <div id="drawingFileResult" class="result-box compact-result"></div>
+    </form>
+  </dialog>
+
+  <dialog id="drawingImportDialog" class="edit-dialog drawing-import-dialog">
+    <div class="panel-head"><h2>图纸导入核对</h2><button id="drawingImportCancel" class="icon-btn" type="button">取消</button></div>
+    <p id="drawingImportSummary" class="muted-text"></p>
+    <div class="panel-actions drawing-import-edit-toolbar">
+      <button id="drawingImportCopy" type="button" class="icon-btn">复制清单</button>
+      <select id="drawingImportBulkAction" aria-label="批量处理方式"><option value="keep">按识别结果</option><option value="new">新增</option><option value="upgrade">升版</option><option value="skip">跳过</option></select>
+      <button id="drawingImportApply" type="button" class="icon-btn">应用到选中行</button>
+      <span id="drawingImportSelection" class="muted-text"></span>
+    </div>
+    <div class="table-wrap drawing-import-preview"><table class="admin-table" data-table-key="drawing-import-review-v2" data-initial-column-widths="260,180,60,60,150,310"><thead><tr><th>文件</th><th>图号</th><th>格式</th><th>版本</th><th>处理</th><th>说明</th></tr></thead><tbody id="drawingImportRows"></tbody></table></div>
+    <div class="panel-actions"><span id="drawingImportResult" role="status"></span><button id="drawingImportConfirm" class="primary-btn" type="button">按选定方式确认导入</button></div>
+  </dialog>
+  <dialog id="drawingGroupEditor" class="drawing-dialog drawing-group-editor">
+    <div class="panel-head"><h2>分类管理</h2><button id="closeGroupEditor" class="icon-btn" type="button">关闭</button></div>
+    <fieldset id="groupEditorBody" class="drawing-group-editor-body">
+      <aside><select id="groupEditorList" size="14" aria-label="分类组"></select>
+        <div class="panel-actions"><button id="addDrawingGroup" class="icon-btn" type="button">新增分类</button><button id="deleteDrawingGroup" class="danger-btn" type="button">删除分类</button></div>
+      </aside>
+      <section id="groupEditorFields">
+        <div class="drawing-form-grid"><label>分类名称<input id="groupName" maxlength="60" required></label><label>上级分类<select id="groupParent"></select></label></div>
+        <div class="panel-head"><h3>自动归类规则</h3><button id="addDrawingGroupRule" class="icon-btn" type="button">新增规则</button></div>
+        <div id="groupRuleTableContainer" class="table-wrap"></div>
+      </section>
+    </fieldset>
+    <div class="form-actions"><span id="groupEditorStatus" role="status"></span><button id="saveDrawingGroups" class="primary-btn" type="button">保存分类与规则</button></div>
+  </dialog>
+  <dialog id="drawingGroupAssignDialog" class="drawing-dialog">
+    <div class="panel-head"><h2>调整图纸分类</h2><button id="closeDrawingGroupAssign" class="icon-btn" type="button">关闭</button></div>
+    <p id="assignDrawingGroupCount"></p>
+    <label>目标分类<select id="assignDrawingGroupSelect"></select></label>
+    <div class="form-actions"><span id="assignDrawingGroupStatus" role="status"></span><button id="confirmDrawingGroupAssign" class="primary-btn" type="button">保存归属</button></div>
+  </dialog>
+  <script src="/static/table_tools.js?v=20261103-table-interaction-1"></script>
+  <script src="/static/drawing_group_ui.js?v=20261103-groups-1"></script>
+  <script src="/static/drawing_material_info.js?v=20261023-compact-layout-1"></script>
+  <script src="/static/drawings.js?v=20261125-embedded-pdf-release"></script>
+  <script src="/static/drawing_import_edit.js?v=20261105-unrestricted-decisions-1"></script>
+  <script src="/static/drawing_group_editor.js?v=20261103-groups-1"></script>
+  <script src="/static/sidebar_collapse.js"></script>
+</body>
+</html>

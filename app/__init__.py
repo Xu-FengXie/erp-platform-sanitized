@@ -1,0 +1,1 @@
+"""Material code management platform."""

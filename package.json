@@ -1,0 +1,13 @@
+{
+  "name": "erp-material-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sanitized material, BOM, drawing and production management platform",
+  "type": "commonjs",
+  "scripts": {
+    "check:js": "node --check app/static/table_tools.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  }
+}

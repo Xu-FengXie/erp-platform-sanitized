@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>物料管理系统</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>物料管理系统</h1>
+      <p id="materialManageInfo">数据加载中...</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/material">物料编码</a>
+      <a class="icon-btn link-btn" href="/bom">BOM管理</a>
+      <a class="icon-btn link-btn" href="/aging-analysis">库龄分析</a>
+      <a class="icon-btn link-btn" href="/admin">后台数据库</a>
+      <button id="refreshSourceBtn" class="danger-btn">刷新来源数据</button>
+      <button id="reloadBtn" class="icon-btn">刷新</button>
+    </div>
+  </header>
+
+  <details class="source-config-strip">
+    <summary>物料管理数据源</summary>
+    <div data-source-keys="management_requested,management_in_transit,management_pending_inbound,management_stock,management_allocated,management_auxiliary,management_aging"></div>
+  </details>
+
+  <main class="portal material-manage-page">
+    <section class="metrics-module">
+      <div id="manageMetrics" class="metrics"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head material-list-head">
+        <div>
+          <h2 id="tableTitle">物料清单</h2>
+          <div id="tableHint" class="muted-text"></div>
+        </div>
+        <div class="management-filter">
+          <input id="managementQuery" type="search" placeholder="代码 / 名称 / 规格 / 品牌">
+          <select id="statusFilter">
+            <option value="">全部状态</option>
+            <option>已请购</option>
+            <option>在途</option>
+            <option>待入库</option>
+            <option>库存</option>
+            <option>已分配</option>
+            <option>呆滞物料</option>
+            <option>低于安全库存</option>
+          </select>
+          <select id="auxiliaryFilter">
+            <option value="">全部标签</option>
+            <option value="是">辅料</option>
+            <option value="否">非辅料</option>
+          </select>
+          <select id="markedFilter">
+            <option value="">全部标记</option>
+            <option value="是">已标记</option>
+            <option value="否">未标记</option>
+          </select>
+          <button id="queryBtn" class="primary-btn">查询</button>
+          <button id="clearFilterBtn" class="icon-btn">清空</button>
+          <a id="exportManagementBtn" class="icon-btn link-btn" href="/api/material-management/export">导出数据</a>
+          <a class="icon-btn link-btn" href="/api/material-management/import-template">导入模板</a>
+          <select id="managementTransferSelect"></select>
+          <button id="importManagementBtn" class="primary-btn">导入中转数据</button>
+        </div>
+      </div>
+      <div id="materialManageTable" class="table-wrap material-management-table"></div>
+      <div id="materialManagePagination" class="table-pagination"></div>
+    </section>
+  </main>
+
+  <script src="/static/table_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/pagination.js?v=20260710-perf-1"></script>
+  <script src="/static/data_sources.js?v=20260715-1"></script>
+  <script src="/static/material_external_links.js?v=20261117-jd-original-id-1"></script>
+  <script src="/static/material_management.js?v=20261110-source-sync-1"></script>
+</body>
+</html>

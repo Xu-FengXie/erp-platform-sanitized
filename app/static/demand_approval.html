@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>物料需求请购</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261201-demand-drafts">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>物料需求请购</h1>
+      <p id="demandApprovalInfo">正在加载需求单</p>
+      <small id="demandProcurementSync" class="muted-text" aria-live="polite" hidden></small>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/material">新增物料编码</a>
+      <button id="demandApprovalRefreshBtn" class="icon-btn" type="button">刷新</button>
+    </div>
+  </header>
+
+  <main class="demand-approval-page">
+    <section id="demandApprovalMetrics" class="demand-approval-metrics" aria-label="需求单状态汇总"></section>
+
+    <section class="demand-approval-toolbar">
+      <input id="demandApprovalSearch" type="search" placeholder="流程号、申请人、项目、物料代码、名称、型号或描述">
+      <select id="demandApprovalStatus" aria-label="进展">
+        <option value="">全部状态</option>
+        <option value="待新增物料编码">待新增物料编码</option>
+        <option value="待提单">待提单</option>
+        <option value="已提单">已提单</option>
+        <option value="未下单">未下单</option>
+        <option value="订单审批中">订单审批中</option>
+        <option value="生产备货中">生产备货中</option>
+        <option value="即将到货">即将到货</option>
+        <option value="已到货">已到货</option>
+        <option value="待核对">待核对</option>
+        <option value="已取消">已取消</option>
+        <option value="代购">代购</option>
+      </select>
+      <select id="demandApprovalColor" aria-label="颜色筛选">
+        <option value="">全部颜色</option>
+        <option value="red">红 · 异常</option>
+        <option value="blue">蓝 · 代购</option>
+        <option value="yellow">黄 · 逾期</option>
+        <option value="green">绿 · 已到货</option>
+        <option value="none">无标记</option>
+      </select>
+      <button id="demandApprovalQueryBtn" class="icon-btn" type="button">查询</button>
+      <button id="demandKingdeeCompareBtn" class="icon-btn" type="button" title="核对金蝶 PR / PO">核对 PR/PO</button>
+      <button id="demandOADraftBtn" class="icon-btn" type="button">OA提单</button>
+      <button id="demandKingdeeExportBtn" class="icon-btn" type="button" title="导出金蝶请购单">导出请购单</button>
+      <button id="demandKingdeeImportBtn" class="primary-btn" type="button">金蝶新增请购单</button>
+      <button id="procurementHandoffBtn" class="primary-btn" type="button">导入采购系统</button>
+      <button id="projectManagementBtn" class="icon-btn" type="button" title="项目明细管理">项目管理</button>
+      <div id="demandGridActions" hidden></div>
+    </section>
+
+    <section class="demand-approval-layout">
+      <aside class="demand-request-list-panel" data-sidebar-key="demand-requests" data-sidebar-label="需求单列表">
+        <div class="panel-head">
+          <div><h2>需求单</h2><p id="demandRequestListCount" class="muted-text"></p></div>
+          <label class="demand-request-select-all"><input id="demandRequestSelectAll" type="checkbox"> 全选</label>
+        </div>
+        <div id="demandRequestBatchActions" class="demand-request-batch-actions" hidden>
+          <span id="demandRequestSelectedCount">已选择 0 张</span>
+          <button class="danger-btn compact-btn" type="button" data-batch-demand-action="删除">批量删除</button>
+        </div>
+        <div id="demandRequestList" class="demand-request-list"></div>
+      </aside>
+
+      <section class="demand-detail-panel">
+        <div id="demandDetail" class="empty-state demand-detail-empty">正在汇总需求明细</div>
+      </section>
+    </section>
+
+  </main>
+
+  <dialog id="projectManagementDialog" class="edit-dialog project-management-dialog">
+    <div class="panel-head project-management-head">
+      <div>
+        <h2>项目明细管理</h2>
+        <p id="projectManagementSummary" class="muted-text">这里维护的“用途可选”状态会同步到新物料请购的用途（项目）下拉选项。</p>
+      </div>
+      <button id="projectManagementCloseBtn" class="icon-btn" type="button">关闭</button>
+    </div>
+    <div class="project-management-toolbar">
+      <input id="projectManagementSearch" type="search" placeholder="项目代码或名称">
+      <select id="projectManagementStatus">
+        <option value="">全部状态</option>
+        <option value="进行中">进行中</option>
+        <option value="已结项">已结项</option>
+        <option value="未开始">未开始</option>
+        <option value="已禁用">已禁用</option>
+      </select>
+      <button id="projectManagementQueryBtn" class="icon-btn" type="button">查询</button>
+      <button id="projectManagementAddBtn" class="primary-btn" type="button">新增项目</button>
+    </div>
+    <form id="projectManagementForm" class="project-management-form" hidden>
+      <input name="editing_code" type="hidden">
+      <label>项目代码<input name="project_code" required maxlength="160" placeholder="例如 PRJ99"></label>
+      <label>项目名称<input name="project_name" required maxlength="500"></label>
+      <label>项目全名<input name="full_name" maxlength="800"></label>
+      <label>立项时间<input name="start_date" type="date"></label>
+      <label>结项时间<input name="completion_date" type="date"></label>
+      <label>审核人<input name="auditor" maxlength="120"></label>
+      <label class="project-selectable-toggle"><input name="is_selectable" type="checkbox" checked>作为用途可选项</label>
+      <div class="project-management-form-actions">
+        <button class="primary-btn" type="submit">保存</button>
+        <button id="projectManagementCancelBtn" class="icon-btn" type="button">取消</button>
+      </div>
+    </form>
+    <div class="table-wrap project-management-table-wrap">
+      <table class="admin-table project-management-table">
+        <thead><tr><th>项目代码</th><th>项目名称</th><th>立项时间</th><th>结项时间</th><th>状态</th><th>用途可选</th><th>审核人</th><th>来源</th><th>操作</th></tr></thead>
+        <tbody id="projectManagementRows"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <dialog id="procurementHandoffDialog" class="edit-dialog" style="width:min(1150px,94vw);max-width:94vw">
+    <div class="panel-head">
+      <h2>需求交接采购系统</h2>
+      <button id="procurementHandoffClose" class="icon-btn" type="button">关闭</button>
+    </div>
+    <p id="procurementHandoffInfo" role="status"></p>
+    <div class="table-wrap" style="max-height:55vh;overflow:auto">
+      <table class="admin-table" data-table-tools="off">
+        <thead><tr><th>追踪号</th><th>物料代码</th><th>项目</th><th>需求人</th><th>物料类型</th><th>数量</th><th>单位</th><th>OA</th><th>PR</th><th>导入状态</th></tr></thead>
+        <tbody id="procurementHandoffRows"></tbody>
+      </table>
+    </div>
+    <div class="panel-actions" style="margin-top:12px;justify-content:flex-end">
+      <button id="procurementHandoffSend" class="primary-btn" type="button">确认导入</button>
+    </div>
+  </dialog>
+  <script src="/static/table_tools.js?v=20261201-demand-range"></script>
+  <script src="/static/material_external_links.js?v=20261117-jd-original-id-1"></script>
+  <script src="/static/material_requisition.js"></script>
+  <script src="/static/material_translation.js"></script>
+  <script src="/static/category_cascade.js"></script>
+  <script src="/static/demand_approval.js?v=20261203-oa-direct-fill"></script>
+  <script src="/static/demand_grid_drafts.js?v=20261202-demand-columns"></script>
+  <script src="/static/procurement_handoff.js"></script>
+  <script src="/static/sidebar_collapse.js"></script>
+</body>
+</html>

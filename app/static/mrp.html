@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MRP物料需求运算</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>MRP物料需求运算</h1>
+      <p id="mrpHeaderInfo">按多级BOM计算毛需求、净需求并转物料请购单</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/bom">BOM管理</a>
+      <a class="icon-btn link-btn" href="/material-management">物料管理</a>
+      <a class="icon-btn link-btn" href="/material-requisition">物料需求请购</a>
+      <button id="refreshMrpBtn" class="icon-btn" type="button">刷新</button>
+    </div>
+  </header>
+
+  <main class="workbench mrp-page">
+    <section id="mrpSummary" class="summary-strip"></section>
+
+    <section class="panel mrp-create-panel">
+      <div class="panel-head">
+        <div><h2>新建MRP运算</h2><p class="muted-text">选择产品BOM并输入成品需求数量</p></div>
+      </div>
+      <form id="mrpCreateForm" class="mrp-create-grid">
+        <label class="mrp-mode-toggle"><input id="mrpMultiMode" type="checkbox"> 多产品MRP</label>
+        <label class="mrp-bom-field">产品BOM
+          <input id="mrpBomCode" name="bom_code" list="mrpBomOptions" autocomplete="off" placeholder="输入产品代码、BOM代码或名称" required>
+          <datalist id="mrpBomOptions"></datalist>
+        </label>
+        <label>需求数量<input name="demand_quantity" type="number" min="0.000001" step="any" value="1" required></label>
+        <label>需求人<input name="requester" value="PMC"></label>
+        <label>需求日期<input name="required_date" type="date"></label>
+        <label>用途（项目）<input name="project_name" placeholder="选填"></label>
+        <button class="primary-btn" type="submit">开始运算</button>
+        <div id="mrpMultiDemandPanel" class="mrp-multi-demand-panel" hidden>
+          <div class="mrp-multi-demand-head"><strong>产品需求明细</strong><button id="addMrpDemandLineBtn" class="icon-btn" type="button">新增一行</button></div>
+          <div id="mrpDemandLines"></div>
+        </div>
+      </form>
+      <div id="mrpCreateResult" class="result-box compact-result">等待输入</div>
+    </section>
+
+    <div class="mrp-workspace">
+      <aside class="panel mrp-run-list-panel">
+        <div class="panel-head"><div><h2>运算记录</h2><p class="muted-text">优先显示待复核记录</p></div></div>
+        <div class="mrp-run-filters">
+          <input id="mrpRunQuery" type="search" placeholder="运算号 / BOM / 产品 / 项目">
+          <select id="mrpRunStatus">
+            <option value="">全部状态</option><option value="待复核">待复核</option>
+            <option value="已批准">已批准</option><option value="已生成请购单">已生成请购单</option>
+          </select>
+        </div>
+        <div id="mrpRunList" class="mrp-run-list"></div>
+        <div id="mrpRunPager" class="table-pager"></div>
+      </aside>
+
+      <section class="panel mrp-detail-panel">
+        <div class="panel-head mrp-detail-head">
+          <div><h2 id="mrpDetailTitle">净需求清单</h2><p id="mrpDetailHint" class="muted-text">选择左侧运算记录查看</p></div>
+          <div class="panel-actions">
+            <button id="approveMrpBtn" class="primary-btn" type="button" disabled>批准净需求</button>
+            <button id="createMrpPurchaseBtn" class="primary-btn green-btn" type="button" disabled>生成物料请购单</button>
+          </div>
+        </div>
+        <div id="mrpRunMeta" class="mrp-run-meta"></div>
+        <details class="mrp-policy"><summary>查看本次计算口径</summary><p id="mrpPolicyText"></p></details>
+        <div id="mrpDetailResult" class="result-box compact-result">尚未选择运算记录</div>
+        <div id="mrpDetailTable" class="table-wrap admin-table-wrap"></div>
+      </section>
+    </div>
+
+  </main>
+  <script src="/static/table_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/mrp.js?v=20260814-miaoda-ui-1"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>综合管理平台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>综合管理平台</h1>
+      <p>统一进入新增物料编码、物料需求请购、BOM、库存与后台数据模块</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/material">新增物料编码</a>
+      <a class="icon-btn link-btn" href="/material-requisition">物料需求请购</a>
+      <a class="icon-btn link-btn" href="/bom">BOM管理</a>
+      <a class="icon-btn link-btn" href="/drawings">图纸管控</a>
+      <a class="icon-btn link-btn" href="/production-orders">生产工单</a>
+      <a class="icon-btn link-btn" href="/material-management">物料管理</a>
+      <a class="icon-btn link-btn" href="/aging-analysis">库龄分析</a>
+      <a class="icon-btn link-btn" href="/codex-transfer">文件中转</a>
+      <a class="icon-btn link-btn" href="/admin">后台数据库</a>
+      <button id="refreshModulesBtn" class="icon-btn">刷新</button>
+    </div>
+  </header>
+
+  <main class="portal">
+    <section class="portal-head">
+      <div>
+        <h2>系统工作台</h2>
+        <p>编码与分类归为一条主数据流程，需求登记与采购交接归为一条需求流程。</p>
+      </div>
+      <div id="platformStatus" class="portal-status">模块加载中...</div>
+    </section>
+
+    <section id="moduleGrid" class="module-grid"></section>
+  </main>
+
+  <script src="/static/platform.js?v=20261102-performance-1"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+.production-order-filters {
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+  max-width: 100%;
+  align-items: center;
+}
+html[data-production-public="true"] [data-production-admin] { display: none !important; }
+.production-order-table th:nth-child(7),
+.production-order-table th:nth-child(8),
+.production-order-table td:nth-child(7),
+.production-order-table td:nth-child(8) {
+  text-align: center;
+  vertical-align: middle;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.production-order-filters input { width: 300px; max-width: 100%; }
+.production-order-filters select { width: 138px; }
+.production-issue-link {
+  color: var(--blue);
+  cursor: pointer;
+  padding: 3px 0;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  font: inherit;
+  white-space: nowrap;
+}
+.production-issue-link.is-shortage,
+.production-issue-table .issue-outstanding { color: var(--red); font-weight: 600; }
+.production-issue-dialog {
+  box-sizing: border-box;
+  width: calc(100vw - 32px);
+  max-width: 1800px;
+  height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+  overflow: hidden;
+}
+.production-issue-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+.production-issue-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+.production-issue-heading,
+.production-issue-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; }
+.production-issue-heading > div { min-width: 0; }
+.production-issue-heading h2 { margin: 0; font-size: 18px; }
+.production-issue-heading .production-product-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 26px; line-height: 1.35; }
+.production-product-label { font-size: 15px; color: var(--muted); font-weight: 400; }
+.production-copy-value { cursor: copy; user-select: text; border-radius: 2px; }
+.production-copy-value:hover, .production-copy-value:focus-visible { background: color-mix(in srgb, var(--surface) 88%, var(--blue)); outline: 1px solid var(--line); }
+.production-copy-value.is-copied { color: var(--blue); }
+.production-context-field { display: inline; }
+.production-issue-heading p { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.production-issue-heading p { max-height: 72px; overflow: auto; user-select: text; }
+.production-issue-context-separator { color: var(--line); }
+.production-issue-heading button { flex: 0 0 32px; height: 32px; padding: 0; font-size: 21px; }
+.production-issue-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.production-issue-toolbar > input { width: 390px; max-width: 100%; min-height: 34px; }
+.production-issue-toolbar label { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.production-issue-toolbar input[type="checkbox"] { width: 15px; height: 15px; margin: 0; }
+#productionIssueSummary, #productionReportSummary { color: var(--muted); font-size: 13px; }
+#productionIssueTable, #productionReportTable { flex: 1 1 0; min-height: 0; max-height: none; width: 100%; overflow: auto; border: 1px solid var(--line); }
+.production-issue-toolbar [hidden] { display: none; }
+.production-issue-toolbar select { width: 140px; min-height: 34px; }
+.production-issue-table { width: 100%; min-width: 1460px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.production-issue-table th,
+.production-issue-table td { padding: 7px 8px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.production-issue-table thead th { position: sticky; top: 0; z-index: 3; background: var(--surface); color: var(--text); }
+.production-issue-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface) 94%, var(--text)); }
+#productionIssueTable td.production-qty,
+#productionIssueTable td:first-child {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  vertical-align: middle;
+}
+#productionIssueTable th:first-child,
+#productionIssueTable th:nth-child(n+5):nth-child(-n+13),
+#productionIssueTable td:nth-child(5),
+#productionIssueTable td:nth-child(9) {
+  text-align: center;
+  vertical-align: middle;
+}
+.production-issue-footer { color: var(--muted); font-size: 12px; }
+.production-issue-footer > div { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.production-issue-footer button { width: 32px; height: 30px; padding: 0; }
+@media (max-width: 700px) {
+  .production-order-toolbar { flex-wrap: wrap; }
+  .production-order-filters { width: 100%; }
+  .production-issue-dialog { width: calc(100vw - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); padding: 10px; }
+  .production-issue-footer { flex-wrap: wrap; }
+}
+.production-transfer-dialog { max-width: none; }
+.production-cross-dialog { max-width: none; }
+.production-cross-group-bar { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.production-cross-group-bar label { flex: 0 0 auto; }
+.production-cross-group-bar select { width: 720px; max-width: calc(100% - 90px); min-width: 0; min-height: 32px; padding: 4px 8px; }
+.production-cross-orders { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; max-height: 74px; overflow: auto; flex: 0 0 auto; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.production-cross-orders label { display: flex; gap: 5px; align-items: center; font-size: 13px; white-space: nowrap; }
+.production-cross-orders input[type="checkbox"] { width: 14px; height: 14px; margin: 0; }
+.production-cross-orders small { color: var(--muted); font-size: 12px; }
+.production-cross-toolbar { gap: 8px; }
+.production-cross-toolbar button:disabled { opacity: .45; cursor: not-allowed; }
+.production-cross-toolbar > input { width: 260px; }
+#productionCrossSummary, #productionCrossNotice { font-size: 13px; color: var(--muted); }
+#productionCrossNotice { min-height: 18px; }
+#productionCrossNotice.is-warning { color: var(--red); }
+#productionCrossTable { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; border: 1px solid var(--line); }
+#productionCrossTable .production-issue-table { min-width: 0; }
+#productionInconsistenciesTable { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; border: 1px solid var(--line); }
+#productionInconsistenciesTable .production-issue-table { min-width: 0; }
+#productionBomSummaryTable { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; border: 1px solid var(--line); }
+#productionBomSummaryTable .production-issue-table { min-width: 0; }
+#productionBomSummaryTable .production-qty,
+#productionBomSummaryTable .production-unit { text-align: center; }
+#productionCrossTable td.cross-unresolved { background: color-mix(in srgb, var(--surface) 90%, var(--red)); }
+#productionCrossTable td.cross-change { color: var(--blue); font-weight: 600; }
+.production-cross-unit { color: var(--muted); font-size: 12px; }
+.production-transfer-toolbar { gap: 8px; }
+.production-transfer-toolbar > input { width: 260px; }
+.production-transfer-toolbar button:disabled { opacity: .45; cursor: not-allowed; }
+.production-transfer-toolbar [role="tablist"] { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.production-transfer-toolbar [role="tab"] { height: 32px; padding: 0 12px; border: 0; border-radius: 0; color: var(--muted); background: var(--surface); }
+.production-transfer-toolbar [role="tab"][aria-selected="true"] { color: var(--blue); background: color-mix(in srgb, var(--surface) 90%, var(--blue)); }
+.production-transfer-body { display: grid; grid-template-columns: 252px minmax(0, 1fr); flex: 1 1 0; min-height: 0; gap: 12px; }
+.production-transfer-settings { min-height: 0; overflow: auto; padding-right: 12px; border-right: 1px solid var(--line); font-size: 13px; }
+.production-transfer-settings > details { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.production-transfer-settings summary { cursor: pointer; color: var(--text); font-weight: 600; }
+.production-transfer-settings p { margin: 8px 0; font-size: 12px; overflow-wrap: anywhere; }
+.production-transfer-settings > details[hidden] { display: none; }
+.production-transfer-priority-actions { position: sticky; bottom: 0; padding: 8px 0; background: var(--surface); }
+.production-transfer-priority-actions button { width: 100%; min-height: 30px; padding: 4px 8px; }
+.production-transfer-order { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.production-transfer-order > span { min-width: 0; }
+.production-transfer-order strong, .production-transfer-order small { display: block; font-weight: 400; overflow-wrap: anywhere; }
+.production-transfer-order small { color: var(--muted); font-size: 12px; }
+.production-transfer-order input { width: 60px; min-width: 60px; height: 30px; min-height: 30px; padding: 3px 4px; }
+.production-transfer-project { display: block; padding: 8px 0; }
+.production-transfer-project > span { display: block; margin-bottom: 4px; overflow-wrap: anywhere; }
+.production-transfer-project select { width: 100%; height: 30px; min-height: 30px; padding: 3px 6px; }
+#productionTransferTable { min-height: 0; max-height: none; height: 100%; overflow: auto; border: 1px solid var(--line); }
+#productionTransferTable .production-issue-table { min-width: 0; }
+.production-transfer-notice { flex: 0 0 auto; font-size: 13px; min-height: 20px; color: var(--muted); }
+.production-transfer-notice.is-warning { color: var(--red); }
+.production-transfer-notice details { max-height: 90px; overflow: auto; }
+.production-transfer-notice summary { cursor: pointer; }
+.production-transfer-notice p { margin: 3px 0; }
+@media (max-width: 760px) {
+  .production-transfer-body { grid-template-columns: 176px minmax(0, 1fr); gap: 8px; }
+  .production-transfer-settings { padding-right: 8px; }
+  .production-transfer-dialog .production-issue-toolbar > input { width: 190px; }
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>物料请购与新增编码申请</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261126-procurement-link">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar material-share-topbar">
+    <div>
+      <h1>物料请购与新增编码申请</h1>
+      <p id="shareInfo">物料需求申请版</p>
+      <div id="shareLoadStatus" class="muted-text" role="status" aria-live="polite" hidden></div>
+    </div>
+    <div class="top-actions">
+      <a id="sharePurchaseTemplateLink" class="icon-btn link-btn purchase-template-download" href="/api/suggest/materials/purchase-request-template">下载采购申请单申请表模板</a>
+      <button id="shareProjectDetailsBtn" class="icon-btn" type="button">项目明细</button>
+      <button id="shareBomQueryBtn" class="icon-btn" type="button">BOM查询</button>
+      <a class="icon-btn link-btn" href="/drawing-share">图纸查询</a>
+      <a class="icon-btn link-btn" href="/production-share">生产工单</a>
+      <a id="shareProcurementLink" class="icon-btn link-btn" href="https://procurement.example.invalid/index.html" target="_blank" rel="noopener noreferrer">采购系统</a>
+      <a class="icon-btn link-btn" href="/static/material_share_guide.html" target="_blank" rel="noopener">使用手册</a>
+      <button id="shareUpdateNoticeBtn" class="icon-btn" type="button" aria-haspopup="dialog">更新公告</button>
+      <button id="shareRefreshBtn" class="icon-btn">刷新</button>
+    </div>
+  </header>
+
+  <main class="layout share-layout">
+    <aside class="tree-panel" data-sidebar-key="material-category" data-sidebar-label="物料分类树">
+      <div class="panel-head">
+        <h2>物料分类树</h2>
+        <input id="shareTreeSearch" type="search" placeholder="筛选分类">
+      </div>
+      <div id="shareTreeQueryStatus" class="muted-text" role="status" aria-live="polite" hidden></div>
+      <div id="shareCategoryTree" class="tree"></div>
+    </aside>
+
+    <section class="workbench">
+      <section class="panel share-material-query-panel">
+        <div class="panel-head material-list-head">
+          <div>
+            <h2 id="shareMaterialTitle">物料查询</h2>
+            <p class="muted-text">数据与本地物料数据库同步，仅供查询。</p>
+          </div>
+          <div class="share-material-search-actions">
+            <input id="shareMaterialSearch" class="material-search-input" type="search" placeholder="输入物料代码、名称、型号、产品描述、Product name、Product description、商品品牌或Brand查询">
+            <button id="shareMaterialQueryToggle" class="icon-btn share-material-query-toggle" type="button"
+              aria-controls="shareMaterialSearch shareMaterialQueryBody" aria-expanded="true" aria-label="收起物料查询" title="收起物料查询"><span aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div id="shareMaterialQueryBody">
+          <div id="shareMaterialQueryStatus" class="muted-text" role="status" aria-live="polite" hidden></div>
+          <div id="shareMaterialTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="panel share-requisition-panel">
+        <div class="panel-head requisition-command-bar">
+          <div>
+            <h2>请购明细</h2>
+          </div>
+          <div class="panel-actions">
+            <label class="share-add-row-count"><span>行数</span><input id="shareAddRowCount" type="number" min="1" max="200" step="1" value="1" aria-label="新增行数"></label>
+            <button id="shareAddRowBtn" class="icon-btn" type="button">新增行</button>
+            <button id="shareDeleteRowsBtn" class="danger-btn" type="button" disabled>删除选中行</button>
+            <button id="shareExportSuggestBtn" class="icon-btn" type="button" disabled>导出请购单</button>
+            <button id="shareSubmitDemandBtn" class="primary-btn" type="button">提交需求单</button>
+          </div>
+        </div>
+        <div class="demand-applicant-bar" aria-label="申请人信息">
+          <label><span>申请人姓名 *</span><input id="shareApplicantName" autocomplete="name"></label>
+          <label class="share-urgent-toggle"><input id="shareApplicantUrgent" type="checkbox"><span>是否加急</span></label>
+          <label class="demand-applicant-remark"><span>申请说明</span><input id="shareApplicantRemark"></label>
+        </div>
+        <div id="shareBatchStatus" class="result-box compact-result" role="status" hidden></div>
+        <div class="table-wrap share-requisition-grid-wrap">
+          <table class="admin-table requisition-cell-grid share-requisition-grid" aria-label="请购明细" data-share-grid data-excel-clear data-table-reorder-columns data-table-reorder-fixed-columns="0,1" data-table-column-key="share-requisition-grid-v2"
+            data-table-tools-disabled-columns="0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17"
+            data-initial-column-widths="36,45,156,110,138,154,90,58,56,119,124,110,86,76,130,165,90,72">
+            <thead><tr><th class="share-requisition-action" data-table-tools-preserve="1" data-table-column-label="选择"><input id="shareSelectAllRows" type="checkbox" aria-label="全选明细"></th><th>序号</th><th>物料代码</th><th>物料名称</th><th>规格型号</th><th>描述</th><th>品牌</th><th>单位</th><th>数量</th><th>期望交期</th><th>项目</th><th>备注</th><th>新增编码</th><th>代购</th><th>Product name</th><th>Product description</th><th>Brand</th><th>物料属性</th></tr></thead>
+            <tbody id="shareBatchRows"></tbody>
+          </table>
+          <datalist id="shareProjectOptions"></datalist>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="shareUpdateNotice" class="edit-dialog share-update-notice" aria-labelledby="shareUpdateTitle" data-version="2026-12-02.1">
+    <h2 id="shareUpdateTitle">更新公告</h2>
+    <time class="muted-text" datetime="2026-12-02">2026-12-02</time>
+    <ul>
+      <li>请购单预览已取消，可直接在明细表修改后导出或提交。</li>
+      <li>请购明细支持拖动序号移动行、拖动表头调整列顺序，以及框选后复制、粘贴和清空。</li>
+      <li>新增使用手册和物料请购流程，可从页头打开。</li>
+    </ul>
+    <form method="dialog" class="panel-actions">
+      <button class="primary-btn" type="submit" autofocus>知道了</button>
+    </form>
+  </dialog>
+
+  <dialog id="shareProjectDetailsDialog" class="purchase-preview-dialog project-details-dialog">
+    <div class="purchase-preview-shell project-details-shell">
+      <div class="panel-head purchase-preview-head">
+        <div>
+          <h2>项目明细</h2>
+          <p id="shareProjectDetailsSummary" class="muted-text">未开始、进行中和已结项项目均可请购；已结项项目自动备注“生产备料”。</p>
+        </div>
+        <button id="shareCloseProjectDetailsBtn" class="icon-btn" type="button">关闭</button>
+      </div>
+      <div class="project-details-toolbar">
+        <input id="shareProjectSearch" type="search" placeholder="输入项目代码或名称">
+        <select id="shareProjectStatusFilter">
+          <option value="">全部状态</option>
+          <option value="进行中">进行中</option>
+          <option value="未开始">未开始</option>
+          <option value="已结项">已结项</option>
+          <option value="已禁用">已禁用</option>
+        </select>
+      </div>
+      <div id="shareProjectDetailsTable" class="table-wrap project-details-table"></div>
+    </div>
+  </dialog>
+
+  <section id="shareBomQueryDialog" class="share-full-page share-query-page" hidden aria-label="BOM查询">
+    <div class="purchase-preview-shell share-query-shell">
+      <form id="shareBomQueryForm" class="share-bom-identity-query">
+        <div class="share-bom-category-actions" role="group" aria-label="BOM分类">
+          <button class="icon-btn" type="button" data-share-bom-category="finished" aria-pressed="false">成品</button>
+          <button class="icon-btn" type="button" data-share-bom-category="module" aria-pressed="false">模块</button>
+        </div>
+        <label class="bom-master-field"><span>产品代码</span><input id="shareBomProductCodeInput" list="shareBomProductCodeOptions" autocomplete="off" placeholder="输入或选择产品代码"><datalist id="shareBomProductCodeOptions"></datalist></label>
+        <div class="bom-master-value"><span>名称</span><strong id="shareBomProductName" title="">-</strong></div>
+        <div class="bom-master-value"><span>规格型号</span><strong id="shareBomProductSpec" title="">-</strong></div>
+        <label class="bom-master-field"><span>BOM代码</span><input id="shareBomCodeInput" list="shareBomCodeOptions" autocomplete="off" placeholder="输入或选择BOM代码"><datalist id="shareBomCodeOptions"></datalist></label>
+        <div class="bom-master-value bom-master-status"><span>状态</span><strong id="shareBomStatus">待选择</strong></div>
+        <button class="primary-btn" type="submit">查询</button>
+        <button id="shareCloseBomQueryBtn" class="icon-btn" type="button">返回请购页</button>
+      </form>
+      <div class="share-bom-query-layout">
+        <div id="shareBomQueryList" class="share-query-list empty-state" data-sidebar-key="bom-share" data-sidebar-label="BOM列表">请输入查询条件，或直接查询全部BOM。</div>
+        <div class="share-bom-detail-panel">
+          <div class="share-bom-detail-toolbar">
+            <label for="shareBomChildSearch">子项查询</label>
+            <input id="shareBomChildSearch" type="search" placeholder="查询子项代码、名称、规格或描述">
+            <div class="share-bom-view-tools" role="group" aria-label="BOM视图">
+              <button id="shareBomViewMultilevelBtn" class="segmented-btn is-active" type="button">多级BOM</button>
+              <button id="shareBomViewComprehensiveBtn" class="segmented-btn" type="button">综合BOM</button>
+              <button id="shareBomExportBtn" class="icon-btn" type="button" disabled>导出表格</button>
+            </div>
+          </div>
+          <div id="shareBomQueryDetail" class="table-wrap share-query-detail empty-state">选择左侧BOM查看多级明细。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="shareDemandReceiptDialog" class="edit-dialog demand-dialog">
+    <div class="panel-head">
+      <div>
+        <h2>需求单提交成功</h2>
+      </div>
+      <button id="shareCloseDemandReceiptBtn" class="icon-btn" type="button">关闭</button>
+    </div>
+    <div id="shareDemandReceipt" class="demand-receipt"></div>
+    <div class="form-actions demand-dialog-actions">
+      <button id="shareCopyDemandReceiptBtn" class="icon-btn" type="button">复制回执</button>
+    </div>
+  </dialog>
+
+  <script src="/static/table_tools.js?v=20261126-procurement-link"></script>
+  <script src="/static/bom_tree_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/material_suggest_paste.js?v=20260722-project-requisition-2"></script>
+  <script src="/static/material_requisition.js?v=20261125-direct-purchase-export"></script>
+  <script src="/static/lazy_tree.js?v=20260710-tree-row-2"></script>
+  <script src="/static/category_cascade.js?v=20260716-category-toggle-1"></script>
+  <script src="/static/material_translation.js?v=20261123-translation-recovery-1"></script>
+  <script src="/static/demand_submission.js?v=20260813-multi-project-1"></script>
+  <script src="/static/material_query_columns.js?v=20260731-query-sync-1"></script>
+  <script src="/static/share_query.js?v=20261022-query-recovery-1"></script>
+  <script src="/static/material_external_links.js?v=20261117-jd-original-id-1"></script>
+  <script src="/static/material_share.js?v=20261126-procurement-link"></script>
+  <script src="/static/sidebar_collapse.js"></script>
+</body>
+</html>

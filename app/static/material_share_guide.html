@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>分享页使用手册与物料请购流程</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>分享页使用手册</h1>
+    <a class="icon-btn link-btn" href="/material-share">返回物料请购</a>
+  </header>
+  <main class="share-guide">
+    <h2 id="shareGuideFlow">物料请购流程</h2>
+    <p class="share-guide-lead">先在分享页添加已有物料或填写新物料，再逐行核对项目和数量。正式申请以「提交需求单」后收到回执为准，下载 Excel 不会提交。</p>
+    <nav aria-label="流程目录">
+      <ul class="share-guide-index">
+        <li><a href="#shareGuideMaterials">选料或填写新物料</a></li>
+        <li><a href="#shareGuideEntry">填写请购明细</a></li>
+        <li><a href="#shareGuidePaste">Excel 批量录入</a></li>
+        <li><a href="#shareGuideSubmit">提交与回执</a></li>
+        <li><a href="#shareGuideTracking">查看进度</a></li>
+        <li><a href="#shareGuideTroubleshooting">常见问题</a></li>
+      </ul>
+    </nav>
+
+    <section aria-labelledby="shareGuideMaterials">
+      <h2 id="shareGuideMaterials">1. 选料或填写新物料</h2>
+      <h3>查得到物料：使用已有编码</h3>
+      <ol>
+        <li>在上方「物料查询」输入物料代码、名称或规格型号。知道完整代码时，优先用代码查询，避免选错相似型号。</li>
+        <li>核对查询结果里的名称、规格型号和单位，点击对应行的「+」加入下方「请购明细」。也可以直接在明细的「物料代码」列输入或粘贴已有编码。</li>
+        <li>检查系统带出的基础资料，「新增编码」保持为「否」。如果选错规格，换成正确的物料编码；已匹配的基础资料无需手工改写。</li>
+      </ol>
+      <h3>确认没有对应物料：填写新物料</h3>
+      <ol>
+        <li>在一行空白明细中将「新增编码」设为「是」。不要填写猜测的物料代码；知道所属分类时，可用物料代码旁的分类选择按钮。</li>
+        <li>填写物料名称、规格型号和单位。规格按实际型号填写；定制件有内部图号时，规格型号填对应图号。描述和品牌按需填写，可留空。</li>
+        <li>系统会尝试从中文信息补齐 Product name、Product description、Brand；请核对译文，已有手填英文无需重新翻译。</li>
+        <li>型号标红时先读提示。同一单内重复且实际为同一物料、同一项目时，可合并数量；若只是录错型号，修正后再提交。物料库已有同型号时，核对后改用对应编码。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="shareGuideEntry">
+      <h2 id="shareGuideEntry">2. 填写请购明细</h2>
+      <dl class="share-guide-fields">
+        <dt>申请人姓名</dt><dd>填写实际需求人。整单要补充的背景写在「申请说明」；整单确实加急时勾选「是否加急」。</dd>
+        <dt>项目</dt><dd>逐行选择实际使用的项目。一张需求单可包含不同项目，即使后续行带出了首行的值，也要逐行核对。</dd>
+        <dt>数量</dt><dd>填写大于 0 的实际需求量，先确认计量单位。不要把表格默认显示的 1 当成已核对的数量。</dd>
+        <dt>期望交期</dt><dd>填写希望物料到位的日期，可手填 <code>2026-12-10</code>，也可用日历选择。期望交期不是采购确认的交期。</dd>
+        <dt>备注与代购</dt><dd>仅针对某一项的要求写在该行「备注」，如用途或交付要求；该项需要代购时，将该行「代购」设为「是」。</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="shareGuidePaste">
+      <h2 id="shareGuidePaste">3. 从 Excel 批量录入及整理</h2>
+      <ol>
+        <li>在 Excel 复制要录入的区域，在分享页点击目标区域左上角的单元格，再按 <kbd>Ctrl</kbd>+<kbd>V</kbd>。粘贴已有编码时，从「物料代码」列开始。</li>
+        <li>无表头的内容按页面当前列顺序向右填入。如果只复制「数量、期望交期」两列，就点「数量」单元格开始；若拖动过列，先核对这两列是否仍按这个顺序相邻。</li>
+        <li>页面预留了空白行。不够时，在「行数」填要增加的数量，再点「新增行」。粘贴完等物料匹配结束，再检查行数、规格、项目和数量。</li>
+        <li>拖选单元格后按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 会按行列复制，按 <kbd>Delete</kbd> 只清除可编辑内容。要删除整行，勾选行首复选框，再点「删除选中行」。</li>
+        <li>需要换序时，拖动「序号」移动整行，拖动表头文字移动列。调整后再核对一次粘贴的起始列和提交顺序。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="shareGuideSubmit">
+      <h2 id="shareGuideSubmit">4. 核对后提交并保存回执</h2>
+      <ol>
+        <li>提交前检查申请人姓名、每行的物料代码或新物料信息、实际项目、数量、期望交期，以及是否代购。</li>
+        <li>只需要表格留档时，点「导出请购单」。没有单独的预览页，修改直接在「请购明细」完成。</li>
+        <li>正式申请时，点「提交需求单」。如弹出校验提示，按提示的行号和标红位置修正，确认无误后再提交。</li>
+        <li>出现回执表示提交成功。点「复制回执」，保留流程号，之后向 PMC 核实时可提供该号。不要把导出成功或下载完成当成申请已提交。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="shareGuideTracking">
+      <h2 id="shareGuideTracking">5. 提交后查看进度</h2>
+      <p>提交后由 PMC 核对并提单，涉及新物料的明细会先处理新增编码。需求导入采购系统后，从分享页页头点「采购系统」，查看订单和到货状态。</p>
+      <p>采购系统里暂时查不到时，先用回执流程号请 PMC 核对是否已交接，不要为同一需求重新提交。</p>
+    </section>
+
+    <section aria-labelledby="shareGuideTroubleshooting">
+      <h2 id="shareGuideTroubleshooting">常见问题</h2>
+      <dl class="share-guide-fields">
+        <dt>输完代码没有带出名称</dt><dd>回到「物料查询」核对完整代码和规格。如果结果显示物料已禁用或未使用，不要把同一物料当成新料提交，先联系 PMC。</dd>
+        <dt>项目没有显示或粘贴项目失败</dt><dd>核对粘贴的是项目代码或项目名称，优先在「项目」下拉框重新选择；不确定归属时先找项目负责人确认。</dd>
+        <dt>日期或数量被标红</dt><dd>日期可改为「年-月-日」格式，检查日期是否真实存在；数量须填写大于 0 的数值，并核对单位。</dd>
+        <dt>提交时网络中断，没看到回执</dt><dd>先保留当前页面和明细，不要立即刷新或重录。若无法确认是否提交成功，请 PMC 按申请人、物料和提交时间核对。</dd>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

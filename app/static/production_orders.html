@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生产工单</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <link rel="stylesheet" href="/static/production_issues.css?v=20261102-issue-numbers-1">
+  <link rel="stylesheet" href="/static/production_labels.css?v=20261118-bom-defaults-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+  <script src="/static/material_external_links.js?v=20261117-jd-original-id-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>生产工单</h1>
+      <p id="productionOrderInfo">正在读取金蝶生产任务单</p>
+    </div>
+    <div class="top-actions">
+      <a id="productionHomeLink" class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/bom" data-production-admin>BOM管理</a>
+      <a class="icon-btn link-btn" href="/codex-transfer" data-production-admin>文件中转</a>
+      <button id="refreshProductionOrdersBtn" class="icon-btn" type="button">刷新</button>
+      <button id="refreshProductionIssuesBtn" class="icon-btn" type="button" data-production-admin>刷新领料</button>
+      <button id="productionShortagesBtn" class="icon-btn" type="button">欠料汇总</button>
+      <button id="productionInconsistenciesBtn" class="icon-btn" type="button">领料横向对比汇总</button>
+      <button id="productionBomSummaryBtn" class="icon-btn" type="button">投料、bom差异汇总</button>
+      <button id="productionTransfersBtn" class="icon-btn" type="button" data-production-admin>调仓汇总</button>
+    </div>
+  </header>
+
+  <details class="source-config-strip" data-production-admin>
+    <summary>生产工单数据源</summary>
+    <div data-source-keys="production_orders,production_issues"></div>
+  </details>
+
+  <main class="workbench production-order-page">
+    <section id="productionOrderSummary" class="summary-strip"></section>
+
+    <section class="panel production-order-panel">
+      <div class="panel-head production-order-toolbar">
+        <div>
+          <h2>工单清单</h2>
+          <p id="productionOrderHint" class="muted-text">勾选工单后可批量生成电子工单</p>
+        </div>
+        <div class="production-order-filters">
+          <input id="productionOrderQuery" type="search" placeholder="工单号 / 投料单号 / 物料代码 / 名称 / 型号 / BOM / SN">
+          <select id="productionOrderStatus"><option value="">全部状态</option></select>
+          <select id="productionOrderBomMatch">
+            <option value="">全部BOM状态</option>
+            <option value="matched">已匹配BOM</option>
+            <option value="unmatched">未匹配BOM</option>
+          </select>
+          <select id="productionOrderIssueStatus" aria-label="领料状态">
+            <option value="">全部领料状态</option><option>未领齐</option><option>欠料</option><option>未领料</option><option>已领齐</option><option>无领料记录</option>
+          </select>
+          <button id="queryProductionOrdersBtn" class="icon-btn" type="button">查询</button>
+          <button id="productionCrossCompareBtn" class="icon-btn" type="button" disabled>同BOM工单对比</button>
+          <button id="exportProductionOrdersBtn" class="primary-btn" type="button" disabled data-production-admin>导出电子工单</button>
+          <button id="exportProductionLabelsBtn" class="icon-btn" type="button" disabled data-production-admin>导出设备标签</button>
+        </div>
+      </div>
+      <div id="productionOrderResult" class="result-box compact-result">等待加载</div>
+      <div id="productionOrderTable" class="table-wrap admin-table-wrap"></div>
+    </section>
+
+    <section id="productionBomPanel" class="panel production-bom-panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 id="productionBomTitle">产品BOM</h2>
+          <p id="productionBomHint" class="muted-text"></p>
+        </div>
+        <div class="panel-actions">
+          <a id="openBomManagementBtn" class="primary-btn link-btn" href="/bom" data-production-admin>进入BOM管理</a>
+          <button id="closeProductionBomBtn" class="icon-btn" type="button">收起</button>
+        </div>
+      </div>
+      <div id="productionBomSummary" class="production-bom-summary"></div>
+      <div id="productionBomTable" class="table-wrap admin-table-wrap"></div>
+    </section>
+  </main>
+
+  <dialog id="productionIssueDialog" class="production-issue-dialog">
+    <div class="production-issue-heading">
+      <div><h2 id="productionIssueTitle">投料与领料明细</h2><p id="productionIssueContext"></p></div>
+      <button id="closeProductionIssuesBtn" class="icon-btn" type="button" aria-label="关闭领料明细" title="关闭">×</button>
+    </div>
+    <div class="production-issue-toolbar">
+      <input id="productionIssueQuery" type="search" aria-label="检索领料明细" placeholder="物料代码 / 名称 / 型号 / 投料单 / 项目 / 批次">
+      <label><input id="productionIssueShortageOnly" type="checkbox">仅看欠料</label>
+      <button id="productionIssueCompareBtn" class="icon-btn" type="button">投料与BOM对比</button>
+      <span id="productionIssueSummary"></span>
+    </div>
+    <div id="productionIssueTable" class="table-wrap admin-table-wrap"></div>
+    <div class="production-issue-footer">
+      <span id="productionIssueSource"></span>
+      <div><button id="productionIssuePrev" class="icon-btn" type="button" title="上一页" aria-label="上一页">←</button>
+      <span id="productionIssuePage"></span>
+      <button id="productionIssueNext" class="icon-btn" type="button" title="下一页" aria-label="下一页">→</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="productionReportDialog" class="production-issue-dialog">
+    <div class="production-issue-heading">
+      <div><h2 id="productionReportTitle"></h2><p id="productionReportContext"></p></div>
+      <button id="closeProductionReportBtn" class="icon-btn" type="button" aria-label="关闭报表" title="关闭">×</button>
+    </div>
+    <div class="production-issue-toolbar">
+      <input id="productionReportQuery" type="search" aria-label="检索报表明细" placeholder="工单 / 项目 / 物料代码 / 名称 / 型号">
+      <select id="productionCompareMode" aria-label="BOM对比口径"><option value="direct">按跳层投料</option><option value="terminal">展开末级</option></select>
+      <label id="productionDifferenceLabel"><input id="productionDifferencesOnly" type="checkbox" checked>仅看差异</label>
+      <span id="productionReportSummary"></span>
+    </div>
+    <div id="productionReportTable" class="table-wrap admin-table-wrap"></div>
+    <div class="production-issue-footer">
+      <span id="productionReportSource"></span>
+      <div><button id="productionReportPrev" class="icon-btn" type="button" title="上一页" aria-label="上一页">←</button>
+      <span id="productionReportPage"></span>
+      <button id="productionReportNext" class="icon-btn" type="button" title="下一页" aria-label="下一页">→</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="productionCrossDialog" class="production-issue-dialog production-cross-dialog">
+    <div class="production-issue-heading">
+      <div><h2 id="productionCrossTitle">同BOM工单横向对比</h2><p id="productionCrossContext"></p></div>
+      <button id="productionCrossClose" class="icon-btn" type="button" aria-label="关闭横向对比" title="关闭">×</button>
+    </div>
+    <div class="production-cross-group-bar"><label for="productionCrossGroup">产品 / BOM</label><select id="productionCrossGroup" aria-label="选择横向对比产品及BOM"></select></div>
+    <div id="productionCrossOrders" class="production-cross-orders"></div>
+    <div class="production-issue-toolbar production-cross-toolbar">
+      <input id="productionCrossQuery" type="search" aria-label="检索横向对比" placeholder="物料代码 / 名称 / 型号 / 核对结果">
+      <select id="productionCrossMode" aria-label="横向对比口径"><option value="direct">按跳层投料</option><option value="terminal">展开末级</option></select>
+      <label><input id="productionCrossDifferences" type="checkbox" checked>仅看差异</label>
+      <button id="productionCrossReload" class="icon-btn" type="button">重新核对</button>
+      <button id="productionCrossExport" class="icon-btn" type="button" disabled>导出对比表</button>
+      <button id="productionCrossChanges" class="primary-btn" type="button" disabled>导出工程变更建议</button>
+      <span id="productionCrossSummary"></span>
+    </div>
+    <div id="productionCrossNotice" role="status"></div>
+    <div id="productionCrossTable" class="table-wrap admin-table-wrap"></div>
+    <div class="production-issue-footer">
+      <span>仅已下达未结案 · 用量/台＝投料应发÷生产数量 · 零投料视为未投料</span>
+      <div><button id="productionCrossPrev" class="icon-btn" type="button" aria-label="上一页" title="上一页">←</button>
+        <span id="productionCrossPage"></span><button id="productionCrossNext" class="icon-btn" type="button" aria-label="下一页" title="下一页">→</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="productionInconsistenciesDialog" class="production-issue-dialog">
+    <div class="production-issue-heading">
+      <div><h2>领料横向对比汇总</h2><p id="productionInconsistenciesSummary"></p></div>
+      <button id="productionInconsistenciesClose" class="icon-btn" type="button" aria-label="关闭领料横向对比汇总" title="关闭">×</button>
+    </div>
+    <div class="production-issue-toolbar">
+      <input id="productionInconsistenciesQuery" type="search" aria-label="检索领料横向对比汇总" placeholder="产品 / 物料 / 工单 / 项目">
+      <button id="productionInconsistenciesReload" class="icon-btn" type="button">重新核对</button>
+    </div>
+    <div id="productionInconsistenciesNotice" class="production-transfer-notice" role="status"></div>
+    <div id="productionInconsistenciesTable" class="table-wrap admin-table-wrap"></div>
+    <div class="production-issue-footer"><span>仅已下达未结案 · 按每台有效投料数量与单位核对</span>
+      <div><button id="productionInconsistenciesPrev" class="icon-btn" type="button" aria-label="上一页">←</button>
+        <span id="productionInconsistenciesPage"></span><button id="productionInconsistenciesNext" class="icon-btn" type="button" aria-label="下一页">→</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="productionBomSummaryDialog" class="production-issue-dialog">
+    <div class="production-issue-heading">
+      <div><h2>投料、bom差异汇总</h2><p id="productionBomSummarySummary"></p></div>
+      <button id="productionBomSummaryClose" class="icon-btn" type="button" aria-label="关闭投料与BOM差异汇总" title="关闭">×</button>
+    </div>
+    <div class="production-issue-toolbar">
+      <input id="productionBomSummaryQuery" type="search" aria-label="检索投料与BOM差异汇总" placeholder="工单 / 产品 / 项目 / 投料单 / 物料">
+      <select id="productionBomSummaryMode" aria-label="对比层级"><option value="direct">按跳层投料</option><option value="terminal">展开末级</option></select>
+      <button id="productionBomSummaryReload" class="icon-btn" type="button">重新核对</button>
+    </div>
+    <div id="productionBomSummaryNotice" class="production-transfer-notice" role="status"></div>
+    <div id="productionBomSummaryTable" class="table-wrap admin-table-wrap"></div>
+    <div class="production-issue-footer"><span>全部工单（含已结案） · 按删除、修改、新增汇总</span>
+      <div><button id="productionBomSummaryPrev" class="icon-btn" type="button" aria-label="上一页">←</button>
+        <span id="productionBomSummaryPage"></span><button id="productionBomSummaryNext" class="icon-btn" type="button" aria-label="下一页">→</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="productionTransferDialog" class="production-issue-dialog production-transfer-dialog">
+    <div class="production-issue-heading">
+      <div><h2>生产调仓申请</h2><p id="productionTransferContext"></p></div>
+      <button id="closeProductionTransfersBtn" class="icon-btn" type="button" aria-label="关闭调仓申请" title="关闭">×</button>
+    </div>
+    <div class="production-issue-toolbar production-transfer-toolbar">
+      <div role="tablist" aria-label="调仓查看范围">
+        <button type="button" role="tab" id="productionTransferMovesTab" aria-selected="true">调仓申请</button>
+        <button type="button" role="tab" id="productionTransferDemandsTab" aria-selected="false">欠料核对</button>
+      </div>
+      <input id="productionTransferQuery" type="search" placeholder="物料 / 工单 / 项目 / 仓库" aria-label="检索调仓明细">
+      <button id="recalculateProductionTransfersBtn" type="button" class="icon-btn">重新计算</button>
+      <button id="exportProductionTransfersBtn" type="button" class="primary-btn" disabled>导出调仓申请</button>
+    </div>
+    <div id="productionTransferNotice" role="status"></div>
+    <div class="production-transfer-body">
+      <aside class="production-transfer-settings">
+        <details id="productionTransferPriorityDetails">
+          <summary>工单优先级 <span id="productionTransferConflictCount"></span></summary>
+          <p class="muted-text">数字越小越优先，争用同项库存的工单不能同级。</p>
+          <div id="productionTransferPriorities"></div>
+            <div class="production-transfer-priority-actions">
+              <button id="applyProductionTransferPrioritiesBtn" type="button" class="primary-btn">按优先级计算</button>
+            </div>
+        </details>
+        <details id="productionTransferTargetDetails">
+          <summary>项目仓库</summary>
+          <div id="productionTransferTargets"></div>
+        </details>
+      </aside>
+      <div id="productionTransferTable" class="table-wrap admin-table-wrap"></div>
+    </div>
+    <div class="production-issue-footer">
+      <span id="productionTransferSummary"></span>
+      <span>仅使用现有库存；申请导出不扣库、不执行金蝶调仓</span>
+    </div>
+  </dialog>
+
+  <dialog id="productionOrderEditDialog" class="production-order-edit-dialog" data-production-admin>
+    <form id="productionOrderEditForm" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <h2>补充电子工单信息</h2>
+          <p id="productionOrderEditContext" class="muted-text"></p>
+        </div>
+        <button id="closeProductionOrderEditBtn" class="icon-btn" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="production-order-source-preview">
+        <div><span>物料代码</span><strong id="editMaterialCode">-</strong></div>
+        <div><span>名称</span><strong id="editMaterialName">-</strong></div>
+        <div><span>规格型号</span><strong id="editMaterialSpec">-</strong></div>
+        <div><span>BOM</span><strong id="editBomCode">-</strong></div>
+      </div>
+      <div class="production-order-edit-grid">
+        <label>项目<input name="project_name"></label>
+        <label>SN码<input name="serial_no"></label>
+        <label>制单人<input name="maker"></label>
+        <label>主责生产人员<input name="owner"></label>
+        <label>生产车间<input name="production_workshop"></label>
+        <label>生产类型<input name="production_type"></label>
+        <label>物料属性<input name="material_attr"></label>
+        <label>批号<input name="batch_no"></label>
+        <label>单据下达日期<input name="issued_date" placeholder="YYYY/MM/DD"></label>
+        <label>需求评审编号<input name="demand_review_no"></label>
+        <label>图纸编号及版本<input name="drawing_no"></label>
+        <label>SOP编号及版本<input name="sop_no"></label>
+        <label>完工入库超收比例<input name="over_receipt_ratio"></label>
+        <label>完工入库欠收比例<input name="under_receipt_ratio"></label>
+        <label class="production-order-wide">备注<textarea name="work_order_remark" rows="2"></textarea></label>
+        <label class="production-order-wide">随附资料<input name="attachments"></label>
+      </div>
+      <div id="productionOrderEditResult" class="result-box compact-result">金蝶来源字段不可在此修改</div>
+      <div class="dialog-actions">
+        <button id="cancelProductionOrderEditBtn" class="icon-btn" type="button">取消</button>
+        <button class="primary-btn" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="productionLabelsDialog" class="production-labels-dialog" data-production-admin>
+    <div class="production-labels-heading">
+      <h2>导出设备标签</h2>
+      <button id="closeProductionLabelsBtn" class="icon-btn" type="button" aria-label="关闭" title="关闭">×</button>
+    </div>
+    <div class="production-labels-toolbar">
+      <label>统一标签类型<select id="productionLabelsBulkKind"><option value="">按各工单选择</option><option value="module">普通模块标签</option><option value="equipment">整机设备标签</option></select></label>
+      <span id="productionLabelsCount"></span>
+    </div>
+    <div class="production-labels-body">
+      <nav id="productionLabelsOrders" aria-label="待导出工单"></nav>
+      <form id="productionLabelsForm" autocomplete="off">
+        <div id="productionLabelsContext"></div>
+          <label class="production-label-kind">标签类型（按BOM自动选择，可在确认前调整）<select id="productionLabelKind"><option value="module">普通模块标签</option><option value="equipment">整机设备标签</option></select></label>
+        <div id="productionLabelsWarnings" role="status"></div>
+        <div id="productionLabelFieldActions" class="production-label-field-actions" hidden>
+          <button id="addProductionLabelFieldBtn" class="icon-btn" type="button">+ 新增科目</button>
+          <button id="resetProductionLabelFieldsBtn" class="icon-btn" type="button">恢复默认科目</button>
+        </div>
+        <div id="productionLabelsFields" class="production-label-fields"></div>
+      </form>
+      <div class="production-label-preview"><h3 id="productionLabelPreviewHeading">标签预览</h3><div id="productionLabelPreview"></div><p class="production-label-print-note">打印选择实际大小（100%）；模块纸张50×30mm，成品纸张100×60mm。</p></div>
+    </div>
+    <div id="productionLabelsResult" class="compact-result" role="status"></div>
+    <div class="production-labels-footer">
+      <span>科目和补充参数在成功导出后随工单保存。</span>
+      <button id="downloadProductionLabelsBtn" class="primary-btn" type="button">导出</button>
+    </div>
+  </dialog>
+
+  <script src="/static/table_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/data_sources.js?v=20260715-1"></script>
+  <script src="/static/production_orders.js?v=20261118-detail-bom-1"></script>
+  <script src="/static/production_labels.js?v=20261119-equipment-word-1"></script>
+  <script src="/static/production_cross_comparison.js?v=20261118-detail-bom-1"></script>
+  <script src="/static/production_inconsistencies.js?v=20261030-product-heading-1"></script>
+  <script src="/static/production_bom_summary.js?v=20261102-bom-summary-2"></script>
+  <script src="/static/production_transfers.js?v=20261029-transfer-priority-3"></script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新增物料编码</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261130-registration-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+  <style>
+    .material-code-layout { grid-template-columns: minmax(0, 1fr); }
+    .material-code-layout > .material-workbench { grid-column: 1; min-width: 0; }
+    .material-code-layout .metrics { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+    .material-workbench > [role="tabpanel"][hidden] { display: none; }
+    .material-workbench-tabs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .material-workbench-tabs button { padding: 8px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+    .material-workbench-tabs [aria-selected="true"] { border-bottom-color: var(--teal); color: var(--text); font-weight: 700; }
+    .material-load-status { margin: 0 0 8px; overflow-wrap: anywhere; }
+    .material-load-status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>新增物料编码</h1>
+      <p id="importInfo" role="status">统计加载中</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/" title="返回综合平台">综合平台</a>
+      <a class="icon-btn link-btn" href="/material-requisition" title="进入物料需求请购">物料需求请购</a>
+      <a class="icon-btn link-btn" href="/bom" title="进入BOM管理系统">BOM管理</a>
+      <a class="icon-btn link-btn" href="/material-management" title="物料管理">物料管理</a>
+      <button id="refreshBtn" class="icon-btn" title="刷新数据">刷新</button>
+      <button id="rebuildBtn" class="danger-btn" title="重新读取源表">重建数据</button>
+      <a class="icon-btn link-btn" href="/admin" target="_blank" title="查看后台数据库">后台数据库</a>
+    </div>
+  </header>
+
+  <details id="materialSourceConfig" class="source-config-strip">
+    <summary>物料基础数据源</summary>
+    <template id="materialSourceConfigTemplate"><div data-source-keys="material_master"></div></template>
+  </details>
+
+  <main class="layout material-code-layout">
+    <section class="workbench material-workbench">
+      <section class="metrics-module draggable-panel" data-panel-id="metrics">
+        <div class="metrics" id="metrics"></div>
+      </section>
+
+      <div class="material-workbench-tabs" role="tablist" aria-label="物料工作台">
+        <button type="button" role="tab" id="new-material-summary-tab" aria-controls="new-material-summary" aria-selected="true">新增物料汇总表</button>
+        <button type="button" role="tab" id="classification-review-tab" aria-controls="classification-review" aria-selected="false" tabindex="-1">分类知识规则</button>
+        <button type="button" role="tab" id="details-maintenance-tab" aria-controls="details-maintenance" aria-selected="false" tabindex="-1">数据查看</button>
+      </div>
+
+      <section class="panel draggable-panel new-material-summary-panel" data-panel-id="new-material-summary" id="new-material-summary" role="tabpanel" aria-labelledby="new-material-summary-tab">
+        <div class="panel-head">
+          <h2>新增物料汇总表</h2>
+          <div class="panel-actions new-material-summary-actions">
+            <input id="newMaterialSummarySearch" type="search" placeholder="编码 / 名称 / 型号 / 品牌 / 请购单号">
+            <select id="newMaterialSummaryStatus" title="新增状态">
+              <option value="">待新增、已新增</option>
+              <option value="待新增">待新增</option>
+              <option value="已新增">已新增</option>
+              <option value="已驳回">已驳回</option>
+              <option value="已失效">已失效</option>
+              <option value="已退回">已退回</option>
+              <option value="已删除">已删除</option>
+            </select>
+            <button id="loadNewMaterialSummaryBtn" class="icon-btn" type="button">查询</button>
+            <button id="syncNewMaterialSummaryBtn" class="icon-btn" type="button">刷新汇总</button>
+            <button id="exportNewMaterialSummaryBtn" class="primary-btn" type="button">导出待新增清单</button>
+            <button id="kingdeeCreateMaterialsBtn" class="primary-btn kingdee-create-btn" type="button">金蝶新增物料</button>
+          </div>
+        </div>
+        <p id="newMaterialSummaryCategoryStatus" class="material-load-status error" role="status"></p>
+        <div id="newMaterialSummaryInfo" class="result-box compact-result" role="status"></div>
+        <div class="new-material-summary-section-head">
+          <strong>待新增</strong>
+          <span id="newMaterialSummaryPendingCount">0 项</span>
+        </div>
+        <div id="newMaterialSummaryPendingWrap" class="table-wrap new-material-summary-wrap">
+          <table class="new-material-summary-table approval-workbench-table" data-table-column-key="new-material-summary-pending-v6" data-initial-column-widths="32,200,110,150,170,95,150,180,100,64,120" data-min-column-widths="32,32,32,32,32,32,32,32,32,32,32">
+            <thead>
+              <tr>
+                <th class="summary-select-column" data-table-tools-preserve="1" data-table-column-label="选择"><input id="newMaterialSummarySelectAll" class="summary-selection-checkbox" type="checkbox" aria-label="全选待新增物料"></th>
+                <th>物料代码</th>
+                <th>名称</th>
+                <th>规格型号</th>
+                <th>描述</th>
+                <th>商品品牌</th>
+                <th>英文名称</th>
+                <th>英文描述</th>
+                <th>英文品牌</th>
+                <th>单位</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="newMaterialSummaryRows"></tbody>
+          </table>
+        </div>
+        <details id="newMaterialSummaryArchive" class="new-material-summary-archive">
+          <summary>
+            <span><strong id="newMaterialSummaryArchiveTitle">已新增记录</strong></span>
+            <span id="newMaterialSummaryArchiveCount">0 项</span>
+          </summary>
+          <div class="table-wrap new-material-summary-wrap new-material-summary-archive-wrap">
+            <table class="new-material-summary-table approval-workbench-table" data-table-column-key="new-material-summary-archive-v6" data-initial-column-widths="32,200,110,150,170,95,150,180,100,64,120" data-min-column-widths="32,32,32,32,32,32,32,32,32,32,32">
+              <thead>
+                <tr>
+                  <th class="summary-select-column" data-table-tools-preserve="1" data-table-column-label="选择"></th>
+                  <th>物料代码</th>
+                  <th>名称</th>
+                  <th>规格型号</th>
+                  <th>描述</th>
+                  <th>商品品牌</th>
+                  <th>英文名称</th>
+                  <th>英文描述</th>
+                  <th>英文品牌</th>
+                  <th>单位</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody id="newMaterialSummaryArchiveRows"></tbody>
+            </table>
+          </div>
+          <div id="newMaterialSummaryArchivePager" class="table-remote-pagination pagination-bar" aria-label="已新增清单分页"></div>
+        </details>
+      </section>
+
+      <div id="classification-review" class="classification-review-module" data-panel-id="classification-review" role="tabpanel" aria-labelledby="classification-review-tab" hidden>
+        <section id="classificationRuleEditor" class="panel classification-rule-panel">
+          <div class="panel-head">
+            <div>
+              <h2>分类知识规则</h2>
+              <p class="muted-text">正向词增强归类证据，排除词命中后直接排除该分类。</p>
+            </div>
+            <div class="classification-rule-picker">
+              <input id="classificationRuleQuery" type="search" placeholder="搜索分类规则">
+              <select id="classificationRuleSelect" aria-label="分类知识规则"></select>
+            </div>
+          </div>
+          <div class="classification-rule-grid">
+            <label>分类别名<textarea id="classificationRuleAliases" rows="5" placeholder="每行一个别名"></textarea></label>
+            <label>正向关键词<textarea id="classificationRulePositive" rows="5" placeholder="每行一个正向关键词"></textarea></label>
+            <label>排除关键词<textarea id="classificationRuleNegative" rows="5" placeholder="每行一个排除关键词"></textarea></label>
+            <label>规格特征<textarea id="classificationRuleSpec" rows="5" placeholder="每行一个规格特征"></textarea></label>
+          </div>
+          <div class="classification-knowledge-toolbar">
+            <span id="classificationKnowledgeStats" class="muted-text">知识库加载中</span>
+            <div class="classification-knowledge-actions">
+              <button id="classificationKnowledgeRebuild" class="icon-btn" type="button">重建知识库</button>
+              <button id="classificationKnowledgeEnrich" class="primary-btn" type="button">联网补强当前分类</button>
+            </div>
+          </div>
+          <div id="classificationKnowledgeCard" class="classification-knowledge-card" hidden>
+            <div><strong>本质属性</strong><span id="classificationKnowledgeEssential"></span></div>
+            <div><strong>技术门类</strong><span id="classificationKnowledgeDomain"></span></div>
+            <div><strong>标准归类</strong><span id="classificationKnowledgeStandard"></span></div>
+            <div><strong>典型用途</strong><span id="classificationKnowledgeUses"></span></div>
+            <div class="classification-knowledge-source"><strong>知识来源</strong><span id="classificationKnowledgeSource"></span></div>
+          </div>
+          <div class="classification-rule-actions">
+            <label class="classification-rule-toggle"><input id="classificationRuleActive" type="checkbox" checked> 启用规则</label>
+            <span id="classificationRuleStatus" class="muted-text"></span>
+            <button id="classificationRuleSave" class="primary-btn" type="button">保存规则</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel duplicate-panel draggable-panel" data-panel-id="details-maintenance" id="details-maintenance" role="tabpanel" aria-labelledby="details-maintenance-tab" hidden>
+        <div class="panel-head">
+          <h2 id="detailPanelTitle">数据查看</h2>
+          <div class="compact-filter">
+            <select id="detailViewSelect" title="选择查看内容">
+              <option value="rules">编码规则</option>
+              <option value="name">重复名称明细</option>
+              <option value="spec">重复型号明细</option>
+              <option value="identity">名称+型号+品牌重复</option>
+            </select>
+            <button id="loadDetailViewBtn" class="icon-btn">查看</button>
+          </div>
+        </div>
+        <div id="ruleSummary" class="rule-summary"></div>
+        <div id="duplicateDetails" class="table-wrap"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="materialEditDialog" class="edit-dialog">
+    <div class="panel-head">
+      <h2>修改物料属性</h2>
+      <button type="button" id="closeMaterialEditDialogBtn" class="icon-btn" title="关闭">关闭</button>
+    </div>
+    <form id="materialForm" class="form-grid edit-material-form">
+      <label>物料代码<input name="new_code" placeholder="物料代码"></label>
+      <div class="material-category-field">
+        <span>逐级分类</span>
+        <div id="materialCategoryCascade" class="material-category-cascade"></div>
+      </div>
+      <label>物料名称<input name="name" placeholder="物料名称"></label>
+      <label>规格型号<input name="spec" placeholder="规格型号"></label>
+      <label>产品描述<input name="product_desc" placeholder="产品描述"></label>
+      <label>Product name<input name="product_name" placeholder="Product name"></label>
+      <label>Product description<input name="product_desc_en" placeholder="Product description"></label>
+      <label>商品品牌<input name="brand" placeholder="商品品牌"></label>
+      <label>Brand<input name="brand_en" placeholder="Brand"></label>
+      <label>物料属性<input name="material_attr" placeholder="物料属性"></label>
+      <label>计量单位<input name="unit" placeholder="可留空，默认个"></label>
+      <div class="form-actions">
+        <button type="button" id="confirmMaterialBtn" class="primary-btn">保存修改</button>
+        <button type="button" id="cancelMaterialEditBtn" class="icon-btn">取消</button>
+      </div>
+    </form>
+    <div id="materialSuggestion" class="result-box compact-result"></div>
+  </dialog>
+
+  <datalist id="classificationCategoryOptions"></datalist>
+  <script src="/static/table_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/material_suggest_paste.js?v=20260714-compact-paste-4"></script>
+  <script src="/static/suggestion_messages.js?v=20260710-material-risk-1"></script>
+  <script src="/static/category_cascade.js?v=20260716-category-toggle-1"></script>
+  <script src="/static/material_translation.js?v=20260710-translation-2"></script>
+  <script src="/static/data_sources.js?v=20260715-1"></script>
+  <script src="/static/new_material_summary_policy.js?v=20261130-registration-1"></script>
+  <script src="/static/new_material_summary_table_tools.js?v=20261130-registration-1"></script>
+  <script src="/static/material_external_links.js?v=20261117-jd-original-id-1"></script>
+  <template id="classificationReviewScript">
+    <script src="/static/classification_review.js?v=20260730-knowledge-card-1"></script>
+  </template>
+  <script src="/static/app.js?v=20261130-registration-1"></script>
+</body>
+</html>

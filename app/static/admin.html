@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>后台数据库 - 物料编码管理平台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>后台数据库</h1>
+      <p>查看平台 SQLite 数据表，源 Excel 文件不会被修改</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/material">物料编码</a>
+      <a class="icon-btn link-btn" href="/bom">BOM管理</a>
+      <a class="icon-btn link-btn" href="/material-management" title="物料管理">物料管理</a>
+    </div>
+  </header>
+
+  <main class="workbench admin-layout">
+    <section class="panel admin-table-panel">
+      <div class="panel-head">
+        <div>
+          <h2>数据表</h2>
+          <p id="tableHint" class="muted-text">选择数据表后可按字段筛选</p>
+        </div>
+        <div class="panel-actions">
+          <button id="reloadTablesBtn" class="icon-btn">刷新</button>
+          <button id="exportTableBtn" class="icon-btn">导出当前表</button>
+        </div>
+      </div>
+      <div id="tableList" class="segmented"></div>
+    </section>
+
+    <section class="panel admin-data-panel">
+      <div class="panel-head admin-data-head">
+        <h2 id="tableTitle">表数据</h2>
+        <div class="admin-filter">
+          <input id="tableFilter" placeholder="输入关键词筛选">
+          <select id="columnFilter">
+            <option value="">全部字段</option>
+          </select>
+          <button id="applyFilterBtn" class="primary-btn">筛选</button>
+          <button id="clearFilterBtn" class="icon-btn">清空</button>
+        </div>
+      </div>
+      <div id="tableData" class="table-wrap admin-table-wrap"></div>
+      <div id="adminPagination" class="table-pagination"></div>
+    </section>
+  </main>
+
+  <script src="/static/table_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/pagination.js?v=20260710-perf-1"></script>
+  <script src="/static/admin.js?v=20261028-global-filter-1"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>库龄分析模块</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>库龄分析模块</h1>
+      <p id="staleInfo">数据加载中...</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/material-management">物料管理</a>
+      <a class="icon-btn link-btn" href="/admin">后台数据库</a>
+      <button id="refreshAgingBtn" class="danger-btn">刷新来源数据</button>
+      <button id="reloadAgingBtn" class="icon-btn">刷新</button>
+    </div>
+  </header>
+
+  <details class="source-config-strip">
+    <summary>库龄数据源</summary>
+    <div data-source-keys="management_aging"></div>
+  </details>
+
+  <main class="portal material-manage-page">
+    <section class="metrics-module">
+      <div id="staleMetrics" class="metrics"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head material-list-head">
+        <div>
+          <h2>库龄明细</h2>
+          <div id="agingTableHint" class="muted-text"></div>
+        </div>
+        <div class="management-filter stale-filter">
+          <input id="agingQuery" type="search" placeholder="代码 / 名称 / 规格 / 仓库 / 处理方案">
+          <select id="agingStatusFilter">
+            <option value="">全部库龄物料</option>
+            <option>呆滞物料</option>
+            <option>非呆滞</option>
+          </select>
+          <button id="queryAgingBtn" class="primary-btn">查询</button>
+          <button id="clearAgingBtn" class="icon-btn">清空</button>
+          <a id="exportAgingBtn" class="icon-btn link-btn" href="/api/aging-analysis/export">导出清单</a>
+        </div>
+      </div>
+      <div id="agingTable" class="table-wrap material-management-table"></div>
+      <div id="agingPagination" class="pagination-bar"></div>
+    </section>
+  </main>
+
+  <script src="/static/table_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/pagination.js?v=20260710-perf-1"></script>
+  <script src="/static/data_sources.js?v=20260715-1"></script>
+  <script src="/static/material_external_links.js?v=20261117-jd-original-id-1"></script>
+  <script src="/static/stale_materials.js?v=20261102-spec-links-1"></script>
+</body>
+</html>

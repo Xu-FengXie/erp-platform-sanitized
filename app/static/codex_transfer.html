@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex文件中转导入</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261028-global-filter-1">
+  <script src="/static/theme.js?v=20260818-light-dark-labels-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Codex文件中转导入</h1>
+      <p id="transferInfo">将经授权导出的工作簿转换为平台各模块可选择的标准文件</p>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn link-btn" href="/">综合平台</a>
+      <a class="icon-btn link-btn" href="/material">物料编码</a>
+      <a class="icon-btn link-btn" href="/bom">BOM管理</a>
+      <a class="icon-btn link-btn" href="/material-management">物料管理</a>
+      <button id="refreshTransfersBtn" class="icon-btn">刷新</button>
+    </div>
+  </header>
+
+  <main class="workbench standalone-workbench">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>建立中转文件</h2>
+          <p class="muted-text">选择已获准导出的标准 Excel 工作簿，平台读取后生成各模块可用的 .xlsx 中转文件。</p>
+        </div>
+      </div>
+      <div class="transfer-create-grid">
+        <label>选择表格文件
+          <input id="transferSourceFiles" type="file" accept=".xlsx,.xlsm,.xls,.et,.csv" multiple>
+        </label>
+        <button id="createTransferBtn" class="primary-btn">生成中转文件</button>
+      </div>
+      <div id="transferResult" class="result-box compact-result">等待生成中转文件</div>
+    </section>
+
+    <section class="panel kingdee-export-panel">
+      <div class="panel-head compact-panel-head">
+        <div>
+          <h2>金蝶数据引出</h2>
+          <p class="muted-text">按勾选项串行引出，成功后自动刷新中转文件并同步后台数据库。</p>
+        </div>
+      </div>
+      <div class="kingdee-export-toolbar">
+        <button id="importKingdeeDataBtn" class="primary-btn" type="button">引入金蝶数据</button>
+        <div class="kingdee-export-options" role="group" aria-label="选择需要引出的金蝶数据">
+          <label><input class="kingdee-export-option" type="checkbox" value="material">物料</label>
+          <label><input class="kingdee-export-option" type="checkbox" value="material_brand">商品品牌</label>
+          <label><input class="kingdee-export-option" type="checkbox" value="requested">请购</label>
+          <label><input class="kingdee-export-option" type="checkbox" value="in_transit">在途</label>
+          <label><input class="kingdee-export-option" type="checkbox" value="pending_inbound">待入库</label>
+          <label><input class="kingdee-export-option" type="checkbox" value="stock">库存</label>
+        </div>
+        <input id="kingdeeExportPassword" class="kingdee-export-password" type="password" autocomplete="current-password" placeholder="BOS密码（可使用已记住密码）">
+      </div>
+      <div id="kingdeeExportProgress" class="result-box compact-result">等待选择引出项目</div>
+    </section>
+
+    <section class="panel">
+      <details class="source-config-details" open>
+        <summary>平台数据源绑定</summary>
+        <div class="source-binding-toolbar">
+          <button id="refreshSystemDataSourcesBtn" class="primary-btn" type="button">一键刷新系统数据源</button>
+          <span id="systemDataSourcesRefreshResult" class="muted-text">按当前绑定文件同步后台数据库及关联模块</span>
+        </div>
+        <div id="sourceBindingPanel" data-source-keys="all"></div>
+      </details>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>中转文件库</h2>
+          <p class="muted-text">其它模块只读取这里的中转文件。原文件更新后请点“更新文件”重新选择；“刷新”仅重新转换当前上传副本。</p>
+        </div>
+        <div class="panel-actions">
+          <button id="refreshAllTransfersBtn" class="primary-btn">一键刷新全部</button>
+          <select id="transferModuleFilter">
+            <option value="">全部模块</option>
+            <option value="material_source">物料基础数据</option>
+            <option value="material_suggest">物料编码建议</option>
+            <option value="material_batch">物料批量新增</option>
+            <option value="bom">BOM管理</option>
+            <option value="material_management">物料管理</option>
+            <option value="project_master">项目清单</option>
+            <option value="purchase_requisition">物料请购</option>
+          </select>
+        </div>
+      </div>
+      <div id="transferTable" class="table-wrap"></div>
+    </section>
+  </main>
+
+  <script src="/static/table_tools.js?v=20261028-global-filter-1"></script>
+  <script src="/static/data_sources.js?v=20260715-1"></script>
+  <script src="/static/codex_transfer.js?v=20261028-production-issues-1"></script>
+</body>
+</html>
