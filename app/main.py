@@ -574,6 +574,8 @@ MATERIAL_MANAGEMENT_IMPORT_HEADERS = {
 
 app = FastAPI(title="物料编码管理平台", version="0.1.0")
 from app.approved_procurement_routes import router as approved_procurement_router
+from app.mrp_routes import router as mrp_router
+from app.models import MrpRun
 from app.oa_draft import router as oa_draft_router
 from app.models import ProcurementDemandSnapshot
 from app.procurement_live_progress import CLOSED_PROGRESS, enrich_procurement_progress, progress_sync
@@ -581,6 +583,7 @@ app.include_router(approved_procurement_router)
 app.include_router(oa_draft_router)
 app.include_router(production_transfers_router)
 app.include_router(drawing_groups_router)
+app.include_router(mrp_router)
 install_platform_health(app)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -920,6 +923,7 @@ async def prevent_stale_frontend_cache(request, call_next):
         "/material-workbench",
         "/material-share",
         "/bom",
+        "/mrp",
         "/admin",
         "/material-management",
         "/classification-review",
@@ -3445,6 +3449,11 @@ def material_page() -> FileResponse:
 @app.get("/bom")
 def bom_page() -> FileResponse:
     return no_cache_html("bom.html")
+
+
+@app.get("/mrp")
+def mrp_page() -> Response:
+    return no_cache_html("mrp.html")
 
 
 @app.get("/production-orders")
@@ -6735,6 +6744,17 @@ def platform_modules(session: Session = Depends(get_session)) -> list[dict[str, 
             ],
             "latest_import": bom_import_batch_to_dict(latest_bom) if latest_bom else None,
             "status": "已接入",
+        },
+        {
+            "id": "mrp",
+            "title": "MRP物料需求运算",
+            "description": "按多级BOM展开末级物料，扣减库存与在途后得到净需求，批准后生成物料请购单。",
+            "path": "/mrp",
+            "metrics": [
+                {"label": "运算记录", "value": session.scalar(select(func.count()).select_from(MrpRun)) or 0},
+                {"label": "待复核", "value": session.scalar(select(func.count()).select_from(MrpRun).where(MrpRun.status == "待复核")) or 0},
+            ],
+            "status": "计划与请购",
         },
         {
             "id": "drawings",

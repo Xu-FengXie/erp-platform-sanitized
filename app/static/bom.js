@@ -857,6 +857,7 @@ function startBomAdd() {
 function createBomEditChildRow(values = {}) {
   const row = document.createElement("div");
   row.className = "bom-edit-child-row";
+  row.dataset.bomEditRow = "";
   row.innerHTML = `
     <label>子级类型<select data-bom-edit-field="child_type">
       <option value="material">末端物料</option>
@@ -879,6 +880,21 @@ function createBomEditChildRow(values = {}) {
   row.querySelector('[data-bom-edit-field="child_code"]').addEventListener("change", lookup);
   row.querySelector('[data-bom-edit-field="child_type"]').addEventListener("change", lookup);
   row.querySelector(".remove-bom-edit-child").addEventListener("click", () => row.remove());
+  bindBomChildPaste(
+    row.querySelector('[data-bom-edit-field="child_code"]'),
+    "bom-edit",
+    (target, pasted) => {
+      target.querySelector('[data-bom-edit-field="child_code"]').value = pasted.child_code;
+      target.querySelector('[data-bom-edit-field="quantity"]').value = pasted.quantity;
+      lookupBomEditChildRow(target).catch((error) => { target.querySelector("[data-bom-edit-state]").textContent = error.message; });
+    },
+    (anchor, pasted) => {
+      const next = createBomEditChildRow(pasted);
+      anchor.after(next);
+      lookupBomEditChildRow(next).catch((error) => { next.querySelector("[data-bom-edit-state]").textContent = error.message; });
+      return next;
+    },
+  );
   return row;
 }
 
@@ -891,8 +907,12 @@ async function lookupBomEditChildRow(row) {
     return;
   }
   const result = await api(`/api/bom/lookup?child_code=${encodeURIComponent(code)}`);
-  const matched = result.child && (type === "material" ? result.child.matched_in_materials : result.child.matched_in_bom);
-  state.textContent = matched ? "已匹配基础数据" : `${type === "bom" ? "模块BOM" : "末端物料"}未找到`;
+  const typeField = row.querySelector('[data-bom-edit-field="child_type"]');
+  if (result.child && type === "material" && !result.child.matched_in_materials && result.child.matched_in_bom) typeField.value = "bom";
+  if (result.child && type === "bom" && !result.child.matched_in_bom && result.child.matched_in_materials) typeField.value = "material";
+  const resolvedType = typeField.value;
+  const matched = result.child && (resolvedType === "material" ? result.child.matched_in_materials : result.child.matched_in_bom);
+  state.textContent = matched ? "已匹配基础数据" : `${resolvedType === "bom" ? "模块BOM" : "末端物料"}未找到`;
 }
 
 function cancelBomEdit() {
@@ -903,8 +923,33 @@ function cancelBomEdit() {
   $("#bomEditDialog").close();
 }
 
+// Rows copied from Excel or a BOM table arrive as tab/newline separated text.
+// First cell is the code; the first purely numeric cell after it is the quantity.
+function parseBomChildPaste(text) {
+  const value = String(text || "").replace(/\r\n?/g, "\n");
+  if (!/[\n\t]/.test(value.trim())) return null;
+  const rows = value.split("\n").filter((line) => line.trim()).map((line) => {
+    const cells = line.split("\t").map((cell) => cell.trim());
+    const quantity = cells.slice(1).find((cell) => /^\d+(?:\.\d+)?$/.test(cell.replace(/,/g, "")));
+    return { child_code: cells[0] || "", quantity: quantity ? quantity.replace(/,/g, "") : "1" };
+  }).filter((row) => row.child_code);
+  return rows.length ? rows : null;
+}
+
+function bindBomChildPaste(input, field, fillRow, appendRowAfter) {
+  input.addEventListener("paste", (event) => {
+    const rows = parseBomChildPaste(event.clipboardData?.getData("text/plain"));
+    if (!rows) return;
+    event.preventDefault();
+    let anchor = input.closest(`[data-${field}-row]`);
+    fillRow(anchor, rows[0]);
+    rows.slice(1).forEach((values) => { anchor = appendRowAfter(anchor, values); });
+  });
+}
+
 function createBomChildRow(values = {}) {
   const row = document.createElement("div");
+  row.dataset.bomCreateRow = "";
   row.className = "bom-create-child-row";
   row.innerHTML = `
     <label>子级类型<select data-bom-create-field="child_type">
@@ -943,6 +988,21 @@ function createBomChildRow(values = {}) {
   row.querySelector('[data-bom-create-field="child_code"]').addEventListener("change", () => {
     lookupBomCreateChild(row).catch((error) => showBomCreateResult(error.message, true));
   });
+  bindBomChildPaste(
+    row.querySelector('[data-bom-create-field="child_code"]'),
+    "bom-create",
+    (target, pasted) => {
+      target.querySelector('[data-bom-create-field="child_code"]').value = pasted.child_code;
+      target.querySelector('[data-bom-create-field="quantity"]').value = pasted.quantity;
+      lookupBomCreateChild(target).catch((error) => showBomCreateResult(error.message, true));
+    },
+    (anchor, pasted) => {
+      const next = createBomChildRow(pasted);
+      anchor.after(next);
+      lookupBomCreateChild(next).catch((error) => showBomCreateResult(error.message, true));
+      return next;
+    },
+  );
   updateBomCreateChildRow(row);
   $("#bomCreateChildren").append(row);
   return row;
@@ -972,8 +1032,18 @@ async function lookupBomCreateChild(row) {
   const type = row.querySelector('[data-bom-create-field="child_type"]').value;
   if (!code || type === "new") return;
   const result = await api(`/api/bom/lookup?child_code=${encodeURIComponent(code)}`);
-  if (!result.child || (type === "material" && !result.child.matched_in_materials) || (type === "bom" && !result.child.matched_in_bom)) {
-    showBomCreateResult(`未找到可用的${type === "material" ? "物料" : "BOM"}：${code}`, true);
+  const typeField = row.querySelector('[data-bom-create-field="child_type"]');
+  // A code that only exists as a BOM (or only as a material) fixes a wrong type choice.
+  if (result.child && type === "material" && !result.child.matched_in_materials && result.child.matched_in_bom) {
+    typeField.value = "bom";
+    updateBomCreateChildRow(row);
+  } else if (result.child && type === "bom" && !result.child.matched_in_bom && result.child.matched_in_materials) {
+    typeField.value = "material";
+    updateBomCreateChildRow(row);
+  }
+  const resolvedType = typeField.value;
+  if (!result.child || (resolvedType === "material" && !result.child.matched_in_materials) || (resolvedType === "bom" && !result.child.matched_in_bom)) {
+    showBomCreateResult(`未找到可用的${resolvedType === "material" ? "物料" : "BOM"}：${code}`, true);
     return;
   }
   const child = result.child;
@@ -985,7 +1055,7 @@ async function lookupBomCreateChild(row) {
     const field = row.querySelector(`[data-bom-create-field="${key}"]`);
     if (field && value) field.value = value;
   });
-  showBomCreateResult(`${code} 已从${type === "material" ? "物料数据库" : "已有BOM"}识别基础信息`);
+  showBomCreateResult(`${code} 已从${resolvedType === "material" ? "物料数据库" : "已有BOM"}识别基础信息`);
 }
 
 async function lookupBomCreateParent() {
